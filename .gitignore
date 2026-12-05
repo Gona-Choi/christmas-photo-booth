@@ -1,0 +1,12 @@
+node_modules
+dist
+.DS_Store
+.vercel
+.env.local
+.env*
+frames-export
+!.env.example
+.playwright-mcp
+/camera shutter.mp3
+tsconfig.tsbuildinfo
+.claude/

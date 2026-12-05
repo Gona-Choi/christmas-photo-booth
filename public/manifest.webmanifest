@@ -1,0 +1,10 @@
+{
+  "name": "Christmas Photo Booth",
+  "short_name": "Photo Booth",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#FBF4E8",
+  "theme_color": "#2F5D50",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
