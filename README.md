@@ -25,8 +25,6 @@ Set up an iPad or a laptop, and guests take photo strips, put them in Christmas 
 I used AI to help write the code, but I designed the look myself.
 The first version had frames drawn by AI. I redesigned every frame in Canva, and the app now uses my artwork.
 
-![Before: AI first draft. After: my own Canva designs](docs/images/before-after.jpg)
-
 ![My frames](docs/images/frames.jpg)
 
 ## What I decided and changed
