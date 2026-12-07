@@ -1,5 +1,5 @@
 // Simple offline cache: network first for pages, cache first for built assets.
-const CACHE = 'booth-v24';
+const CACHE = 'booth-v25';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
