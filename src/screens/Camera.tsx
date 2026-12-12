@@ -233,7 +233,9 @@ export default function Camera({ frame, person, onDone, onCancel, onAbort }: Pro
               <div className="poster-kicker">PHOTO · BOOTH</div>
               <div className="poster-big">
                 {SHOT_COUNT}
-                <small>{t('가지 포즈', 'poses')}</small>
+                <small>
+                  {t('가지 포즈', 'poses')} <em>{t('(참고!)', '(just ideas!)')}</em>
+                </small>
               </div>
               <ol className="poster-list">
                 {POSES.map((_, i) => (

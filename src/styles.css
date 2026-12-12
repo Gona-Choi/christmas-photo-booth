@@ -1770,3 +1770,8 @@ h4 {
   color: var(--booth-paper);
   opacity: 0.85;
 }
+.poster-big em {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--booth-red);
+}
