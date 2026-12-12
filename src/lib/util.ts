@@ -5,13 +5,8 @@ import '@fontsource/fredoka/600.css'
 import '@fontsource/caveat/700.css'
 import '@fontsource/jua/400.css'
 import '@fontsource/lobster/400.css'
-import '@fontsource/josefin-sans/600.css'
-import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
-import '@fontsource/dm-serif-display/400.css'
-import '@fontsource/gowun-batang/korean-400.css'
-import '@fontsource/gowun-batang/korean-700.css'
-import '@fontsource/gowun-batang/400.css'
-import '@fontsource/gowun-batang/700.css'
+import '@fontsource/gowun-dodum/korean-400.css'
+import '@fontsource/gowun-dodum/400.css'
 
 let fontsReady: Promise<void> | null = null
 /** Canvas can only use web fonts once they are loaded. */
