@@ -9,7 +9,7 @@
   --gold: #c9a227;
   --ink: #2b2b2b;
   --radius: 18px;
-  font-family: 'Jua', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  font-family: 'Gowun Batang', -apple-system, 'Apple SD Gothic Neo', serif;
   color: var(--ink);
   background: var(--cream);
   -webkit-tap-highlight-color: transparent;
@@ -273,7 +273,7 @@ h4 {
   border-radius: 999px;
   outline: none;
   color: var(--green);
-  font-family: 'Fredoka', 'Jua', sans-serif;
+  font-family: 'Gowun Batang', serif;
 }
 .name-form input:focus {
   border-color: var(--sage);
@@ -1148,7 +1148,7 @@ h4 {
     radial-gradient(circle at 90% 10%, rgba(47, 93, 80, 0.12), transparent 40%), var(--cream);
 }
 .guest-head {
-  font-family: 'Caveat', cursive;
+  font-family: 'DM Serif Display', serif;
   font-size: 34px;
   color: var(--red);
   padding: calc(14px + env(safe-area-inset-top)) 0 0;
@@ -1262,7 +1262,7 @@ h4 {
   padding: 4px;
   gap: 2px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-  font-family: 'Fredoka', 'Jua', sans-serif;
+  font-family: 'Gowun Batang', serif;
 }
 .lang-toggle button {
   border: none;
@@ -1308,7 +1308,7 @@ h4 {
   left: 0;
   right: 0;
   text-align: center;
-  font-family: 'Fredoka', sans-serif;
+  font-family: 'Gowun Batang', serif;
   font-size: 15px;
   letter-spacing: 0.3px;
   color: rgba(47, 93, 80, 0.6);
@@ -1344,7 +1344,7 @@ h4 {
   background: white;
   border-radius: 999px;
   padding: 10px 18px;
-  font-family: 'Fredoka', 'Jua', sans-serif;
+  font-family: 'Gowun Batang', serif;
   font-size: 17px;
   font-weight: 600;
   color: var(--green);
@@ -1809,4 +1809,23 @@ h4 {
   color: #8b8170;
   text-align: center;
   word-break: keep-all;
+}
+
+/* ---------- Gowun Batang everywhere: bold for UI text ---------- */
+.btn,
+.chip,
+.seg button,
+h1,
+h2,
+h3,
+b,
+strong,
+.lang-toggle,
+.remote-setup,
+.name-form input,
+.home-sub,
+.panel-title,
+.camera-info,
+.camera-bar .btn {
+  font-weight: 700;
 }
