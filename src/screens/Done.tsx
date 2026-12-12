@@ -82,7 +82,15 @@ export default function Done({ creationId, onHome, onArchive }: Props) {
       </div>
       <div className="done-side">
         <h2>{t('완성!', 'All done!')} 🎉</h2>
-        <p className="muted">{t('보관함에 저장됐어요.', 'Saved to the gallery.')}</p>
+        <p className="muted">
+          {t('이 기기의 보관함에 저장됐어요.', 'Saved to the gallery on this device.')}
+        </p>
+        <p className="keep-note">
+          {t(
+            '다른 기기에서는 보이지 않아요. 폰으로 받으려면 QR을 쓰세요. QR 링크는 24시간 뒤 사라져요.',
+            'Other devices cannot see it. Use the QR code to get it on your phone. QR links disappear after 24 hours.',
+          )}
+        </p>
 
         {(vs.s === 'ready' || vs.s === 'making') && (
           <div className="seg">

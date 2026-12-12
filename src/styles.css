@@ -1795,3 +1795,18 @@ h4 {
 .done .progress-label {
   font-family: 'Gowun Batang', serif;
 }
+.keep-note {
+  margin: -8px 0 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #8a5a3c;
+  word-break: keep-all;
+}
+.home-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #8b8170;
+  text-align: center;
+  word-break: keep-all;
+}

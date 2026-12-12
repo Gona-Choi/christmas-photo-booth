@@ -66,6 +66,12 @@ export default function Home({ onStart, onArchive, onGroup, onSettings }: Props)
             ))}
           </div>
         )}
+        <p className="home-note">
+          {t(
+            '사진은 이 기기의 보관함에만 저장돼요 · QR로 폰에 받은 링크는 24시간 뒤 사라져요',
+            'Photos are saved only on this device · QR phone links disappear after 24 hours',
+          )}
+        </p>
       </div>
       <div className="home-actions">
         <button className="btn" onClick={onGroup}>
