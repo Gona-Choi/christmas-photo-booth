@@ -272,7 +272,6 @@ export default function Camera({ frame, person, onDone, onCancel, onAbort }: Pro
         {review && (
           <div className="review">
             <img src={review} alt="" />
-            <div className="review-label">{t('찰칵!', 'Snap!')}</div>
           </div>
         )}
         {message && <div className="camera-message">{message}</div>}
