@@ -7,12 +7,15 @@ Set up an iPad or a laptop, and guests take photo strips, put them in Christmas 
 
 <p>
   <img src="docs/images/home.png" alt="Home screen" width="49%" />
-  <img src="docs/images/editor.png" alt="Placing photos into a frame" width="49%" />
+  <img src="docs/images/camera.png" alt="The vintage booth shooting screen" width="49%" />
 </p>
 
 ## Features
 
 - **Photo strips:** 6 shots with a countdown, then pick your favorites for a 4 photo strip.
+- **Pose ideas:** a new pose for every shot, so nobody freezes in front of the camera.
+- **Vintage booth screen:** the shooting screen looks like an old photo booth, with a red curtain and a paper poster.
+- **Print out:** when you finish, the photo slides out of a slot like a real booth print.
 - **Group 3×3 grid:** mix photos from different people into one picture.
 - **QR download:** save the photo and a short video to your phone (kept for 24 hours).
 - **Party album:** one QR code shows everyone's photos.
@@ -30,6 +33,11 @@ The first version had frames drawn by AI. I redesigned every frame in Canva, and
 ## What I decided and changed
 
 - Designed all frames and the home screen title in Canva.
+- Picked the 6 poses myself: cheek poke, love shot, head tilt, chin on hand, palm out, big laugh.
+- Restyled the shooting screen after real vintage photo booths.
+- Added the print out moment at the end, while the video is made in the background.
+- Used one font (Gowun Dodum) on every screen so it looks calm and clean.
+- Added a note that photos stay only on the device, and QR links last 24 hours.
 - Added an English version for our Australian friends.
 - Made the phone remote take the photo right away instead of waiting 5 seconds.
 - Made "Back" during a shoot discard the photos and go home.
