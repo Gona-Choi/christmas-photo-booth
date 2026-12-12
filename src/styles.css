@@ -1775,3 +1775,23 @@ h4 {
   font-size: 14px;
   color: var(--booth-red);
 }
+
+/* ---------- Done screen: same type as the booth ---------- */
+.done {
+  font-family: 'Gowun Batang', serif;
+}
+.done-side h2 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.done-side .btn,
+.done-side .seg button {
+  font-weight: 700;
+}
+.done-side .muted,
+.done-side .hint {
+  font-weight: 400;
+}
+.done .progress-label {
+  font-family: 'Gowun Batang', serif;
+}
