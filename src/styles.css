@@ -1829,3 +1829,18 @@ strong,
 .camera-bar .btn {
   font-weight: 700;
 }
+
+/* ---------- buttons and small UI labels: clean sans (Pretendard) ---------- */
+.btn,
+.chip,
+.seg button,
+.lang-toggle,
+.remote-setup,
+.name-form input,
+.camera-bar,
+.tray-import,
+.people-chips .muted {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
