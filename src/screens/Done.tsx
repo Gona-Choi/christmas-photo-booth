@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCreation, updateCreation, type Creation } from '../lib/db'
 import { tr, useT } from '../lib/i18n'
+import { printerWhir } from '../lib/sound'
 import { shareFiles, stamp, useObjectUrl } from '../lib/util'
 import { canMakeVideo, makeCreationVideo, videoExt } from '../lib/video'
 import { CreationQr } from './QrSheet'
@@ -52,6 +53,15 @@ export default function Done({ creationId, onHome, onArchive }: Props) {
 
   const imgUrl = useObjectUrl(c?.image)
   const vidUrl = useObjectUrl(c?.video)
+
+  // The print comes out of the booth slot first, like a real photo booth.
+  const [printing, setPrinting] = useState(true)
+  useEffect(() => {
+    if (!imgUrl) return
+    printerWhir(3.4)
+    const timer = setTimeout(() => setPrinting(false), 5200)
+    return () => clearTimeout(timer)
+  }, [imgUrl])
 
   const sharePhoto = () =>
     c && void shareFiles([new File([c.image], `christmas-${stamp(c.createdAt)}.jpg`, { type: 'image/jpeg' })])
@@ -121,6 +131,15 @@ export default function Done({ creationId, onHome, onArchive }: Props) {
           🗂 {t('보관함 보기', 'Open gallery')}
         </button>
       </div>
+      {printing && (
+        <div className="print-stage booth" onClick={() => setPrinting(false)}>
+          <div className="print-slot" />
+          <div className="print-feed">
+            {imgUrl && <img src={imgUrl} alt="" />}
+          </div>
+          <div className="print-label">{t('사진이 나오고 있어요', 'Printing your photo')}</div>
+        </div>
+      )}
       {qr && c && <CreationQr creation={c} onUpdated={setC} onClose={() => setQr(false)} />}
     </div>
   )

@@ -4,6 +4,7 @@ import { capturePhoto, demoCamera, openCamera, startClip } from '../lib/camera'
 import type { FrameDef } from '../lib/frames'
 import { kindLabel } from '../lib/frames'
 import { tr, useT } from '../lib/i18n'
+import { POSES, poseSub, poseTitle } from '../lib/poses'
 import { useTrigger, useWakeLock } from '../lib/input'
 import { beep, shutter, unlockAudio } from '../lib/sound'
 import { getSetting, sleep } from '../lib/util'
@@ -184,6 +185,7 @@ export default function Camera({ frame, person, onDone, onCancel, onAbort }: Pro
       await sleep(1300)
       setReview(null)
       if (i < SHOT_COUNT - 1) {
+        setIndex(i + 1)
         setMessage(`${tr('다음 컷 준비!', 'Get ready for the next one!')} (${i + 2}/${SHOT_COUNT})`)
         await sleep(900)
         setMessage('')
@@ -208,9 +210,44 @@ export default function Camera({ frame, person, onDone, onCancel, onAbort }: Pro
   thumbsRef.current = thumbs
   useEffect(() => () => thumbsRef.current.forEach((u) => URL.revokeObjectURL(u)), [])
 
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const shooting = phase === 'running' || phase === 'saving'
+
   return (
-    <div className="camera">
-      <div className="camera-stage" ref={wrapRef}>
+    <div className="camera booth">
+      <header className="booth-sign">
+        <span>PHOTO BOOTH</span>
+      </header>
+      <div className="booth-body">
+        <aside className="booth-poster">
+          {shooting ? (
+            <div key={index} className="poster-pose">
+              <div className="poster-kicker">
+                POSE <b>{pad(index + 1)}</b> / {pad(SHOT_COUNT)}
+              </div>
+              <div className="poster-title">{poseTitle(index)}</div>
+              <div className="poster-sub">{poseSub(index)}</div>
+            </div>
+          ) : (
+            <div className="poster-intro">
+              <div className="poster-kicker">PHOTO · BOOTH</div>
+              <div className="poster-big">
+                {SHOT_COUNT}
+                <small>{t('가지 포즈', 'poses')}</small>
+              </div>
+              <ol className="poster-list">
+                {POSES.map((_, i) => (
+                  <li key={i}>
+                    <span>{pad(i + 1)}</span>
+                    {poseTitle(i)}
+                  </li>
+                ))}
+              </ol>
+              <div className="poster-note">{t('찍을 때마다 포즈를 알려드려요', 'A new pose for every shot')}</div>
+            </div>
+          )}
+        </aside>
+        <div className="camera-stage booth-window" ref={wrapRef}>
         <video
           ref={videoRef}
           playsInline
@@ -233,7 +270,7 @@ export default function Camera({ frame, person, onDone, onCancel, onAbort }: Pro
         {review && (
           <div className="review">
             <img src={review} alt="" />
-            <div className="review-label">{t('찰칵!', 'Snap!')} 📸</div>
+            <div className="review-label">{t('찰칵!', 'Snap!')}</div>
           </div>
         )}
         {message && <div className="camera-message">{message}</div>}
@@ -257,6 +294,21 @@ export default function Camera({ frame, person, onDone, onCancel, onAbort }: Pro
             </span>
           </button>
         )}
+        </div>
+        <aside className="booth-side">
+          <div className="booth-slot" aria-hidden />
+        <div className="camera-dots">
+          {Array.from({ length: SHOT_COUNT }, (_, i) =>
+            thumbs[i] ? (
+              <img key={i} src={thumbs[i]} alt="" />
+            ) : (
+              <span key={i} className={phase === 'running' && i === index ? 'now' : ''}>
+                {i + 1}
+              </span>
+            ),
+          )}
+        </div>
+        </aside>
       </div>
 
       <div className="camera-bar">
@@ -275,17 +327,6 @@ export default function Camera({ frame, person, onDone, onCancel, onAbort }: Pro
         </button>
         <div className="camera-info">
           <b>{person.name}</b> · {kindLabel(frame.kind)} {frame.label}
-        </div>
-        <div className="camera-dots">
-          {Array.from({ length: SHOT_COUNT }, (_, i) =>
-            thumbs[i] ? (
-              <img key={i} src={thumbs[i]} alt="" />
-            ) : (
-              <span key={i} className={phase === 'running' && i === index ? 'now' : ''}>
-                {i + 1}
-              </span>
-            ),
-          )}
         </div>
       </div>
     </div>

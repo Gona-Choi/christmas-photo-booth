@@ -5,6 +5,10 @@ import '@fontsource/fredoka/600.css'
 import '@fontsource/caveat/700.css'
 import '@fontsource/jua/400.css'
 import '@fontsource/lobster/400.css'
+import '@fontsource/josefin-sans/600.css'
+import '@fontsource/dm-serif-display/400.css'
+import '@fontsource/gowun-batang/korean-700.css'
+import '@fontsource/gowun-batang/700.css'
 
 let fontsReady: Promise<void> | null = null
 /** Canvas can only use web fonts once they are loaded. */

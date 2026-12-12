@@ -97,3 +97,32 @@ export function shutter() {
   src.connect(hp).connect(ac.destination)
   src.start()
 }
+
+/** Soft motor hum while the print slides out of the slot. */
+export function printerWhir(seconds = 3) {
+  if (!ac) return
+  const sr = ac.sampleRate
+  const buf = ac.createBuffer(1, Math.floor(sr * seconds), sr)
+  const d = buf.getChannelData(0)
+  let seed = 3
+  for (let i = 0; i < d.length; i++) {
+    seed = (seed * 16807) % 2147483647
+    const t = i / sr
+    const noise = (seed / 2147483647) * 2 - 1
+    // motor buzz + paper rustle, with small stutters like a feed roller
+    const buzz = Math.sin(2 * Math.PI * 118 * t) * 0.5 + Math.sin(2 * Math.PI * 236 * t) * 0.25
+    const stutter = 0.75 + 0.25 * Math.sign(Math.sin(2 * Math.PI * 3.1 * t))
+    const env = Math.min(1, t / 0.15) * Math.min(1, (seconds - t) / 0.3)
+    d[i] = (buzz * 0.6 + noise * 0.4) * stutter * env
+  }
+  const src = ac.createBufferSource()
+  src.buffer = buf
+  const bp = ac.createBiquadFilter()
+  bp.type = 'bandpass'
+  bp.frequency.value = 420
+  bp.Q.value = 0.8
+  const g = ac.createGain()
+  g.gain.value = 0.12
+  src.connect(bp).connect(g).connect(ac.destination)
+  src.start()
+}
