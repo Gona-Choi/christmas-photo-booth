@@ -21,29 +21,22 @@ Set up an iPad or a phone, and guests take photo strips, put them in Christmas f
 - **Party album:** one QR code shows everyone's photos.
 - **Phone remote:** a second phone becomes the shutter button and shoots right away.
 - **Your own photos:** add pictures from the photo library.
-- **Korean and English:** Korean by default, `/en` opens in English.
 
 ## Design
 
 I used AI to help write the code, but I designed the look myself.
-The first version had frames drawn by AI. I redesigned every frame in Canva, and the app now uses my artwork.
+The first version had frames drawn by AI. I redesigned every frame in **Canva**, and the app now uses my design.
 
 ![My frames](docs/images/frames.jpg)
 
 ## What I decided and changed
 
 - Designed all frames and the home screen title in Canva.
-- Picked the 6 poses myself: cheek poke, love shot, head tilt, chin on hand, palm out, big laugh.
-- Restyled the shooting screen after real vintage photo booths.
 - Added the print out moment at the end, while the video is made in the background.
-- Used one font (Gowun Dodum) on every screen so it looks calm and clean.
 - Added a note that photos stay only on the device, and QR links last 24 hours.
-- Added an English version for our Australian friends.
 - Made the phone remote take the photo right away instead of waiting 5 seconds.
 - Made "Back" during a shoot discard the photos and go home.
-- Swapped in a real camera shutter sound.
 - Designed the link preview card and added my copyright line.
-- Fixed small things: frame order, slot colors, button labels, and the phone layout.
 
 ## Built with
 
