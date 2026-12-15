@@ -1,7 +1,7 @@
 # 🎄 Christmas Photo Booth
 
-A photo booth web app I made for our House Church Christmas party.
-Set up an iPad or a laptop, and guests take photo strips, put them in Christmas frames, and save them to their phones with a QR code.
+A photo booth web app I made for Christmas party.
+Set up an iPad or a phone, and guests take photo strips, put them in Christmas frames, and save them to their phones with a QR code.
 
 **Try it:** [christmas-booth-alpha.vercel.app/en](https://christmas-booth-alpha.vercel.app/en)
 
