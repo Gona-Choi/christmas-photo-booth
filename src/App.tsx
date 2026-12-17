@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Person } from './lib/db'
 import { requestPersistence } from './lib/db'
 import { useRemoteHost } from './lib/remote'
-import { getFrame, type FrameDef } from './lib/frames'
+import { type FrameDef } from './lib/frames'
 import { unlockAudio } from './lib/sound'
 import { ensureFonts } from './lib/util'
 import Archive from './screens/Archive'
@@ -17,7 +17,8 @@ import Settings from './screens/Settings'
 
 type Screen =
   | { name: 'home' }
-  | { name: 'frames'; person: Person }
+  /** person is null when picking a frame for the group 3x3 grid. */
+  | { name: 'frames'; person: Person | null }
   | { name: 'camera'; person: Person; frame: FrameDef }
   | { name: 'editor'; person: Person | null; frame: FrameDef; shotIds?: string[] }
   | { name: 'done'; creationId: string }
@@ -50,7 +51,7 @@ function Booth() {
   if (!fontsOk) return <div className="loading">🎄</div>
 
   const home = () => setScreen({ name: 'home' })
-  const group = () => setScreen({ name: 'editor', person: null, frame: getFrame('grid9-house') })
+  const group = () => setScreen({ name: 'frames', person: null })
 
   let view: React.ReactNode
   switch (screen.name) {
@@ -69,7 +70,7 @@ function Booth() {
         <FrameSelect
           person={screen.person}
           onBack={home}
-          onShoot={(frame) => setScreen({ name: 'camera', person: screen.person, frame })}
+          onShoot={(frame) => screen.person && setScreen({ name: 'camera', person: screen.person, frame })}
           onFromArchive={(frame) =>
             setScreen({ name: 'editor', person: frame.kind === 'grid9' ? null : screen.person, frame })
           }

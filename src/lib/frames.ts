@@ -3,7 +3,7 @@ import { tr } from './i18n'
 
 export type Rect = { x: number; y: number; w: number; h: number }
 export type FrameKind = 'strip4' | 'strip3' | 'grid9'
-export type Theme = 'house' | 'xmas' | 'plain'
+export type Theme = 'house' | 'xmas' | 'plain' | 'candy'
 
 export interface FrameDef {
   id: string
@@ -29,6 +29,8 @@ const ART: Partial<Record<string, string>> = {
   'strip4-house': '/frames/strip4-house.png',
   'strip3-plain': '/frames/strip3-plain.png',
   'strip4-plain': '/frames/strip4-plain.png',
+  'strip3-candy': '/frames/strip3-candy.png',
+  'strip4-candy': '/frames/strip4-candy.png',
   'grid9-house': '/frames/grid9-house.png',
   'grid9-green': '/frames/grid9-green.png',
 }
@@ -64,6 +66,7 @@ const THEME_LABEL: Record<Theme, string> = {
   house: 'House Church',
   xmas: 'Merry Christmas',
   plain: 'Happy Birthday Jesus',
+  candy: 'Candy Stripe',
 }
 
 function stripSlots(n: number): Rect[] {
@@ -81,6 +84,11 @@ function stripSlots(n: number): Rect[] {
   return Array.from({ length: 3 }, (_, i) => ({ x, y: top + i * (h + gap), w, h }))
 }
 
+/** Slots measured from a Canva strip (pixel rows at 1200x3600), in frame units (600x1800). */
+function measuredSlots(rows: [number, number][]): Rect[] {
+  return rows.map(([y0, y1]) => ({ x: 40.5, y: y0 / 2, w: 520.5, h: (y1 - y0 + 1) / 2 }))
+}
+
 function gridSlots(): Rect[] {
   const size = 444
   const gap = 24
@@ -92,7 +100,7 @@ function gridSlots(): Rect[] {
   return out
 }
 
-function strip(kind: 'strip4' | 'strip3', theme: Theme): FrameDef {
+function strip(kind: 'strip4' | 'strip3', theme: Theme, slots?: Rect[]): FrameDef {
   return {
     id: `${kind}-${theme}`,
     kind,
@@ -100,7 +108,7 @@ function strip(kind: 'strip4' | 'strip3', theme: Theme): FrameDef {
     label: THEME_LABEL[theme],
     width: 600,
     height: 1800,
-    slots: stripSlots(kind === 'strip4' ? 4 : 3),
+    slots: slots ?? stripSlots(kind === 'strip4' ? 4 : 3),
     shootable: true,
     exportScale: 2,
     radius: 14,
@@ -112,9 +120,11 @@ export const FRAMES: FrameDef[] = [
   strip('strip4', 'xmas'),
   strip('strip4', 'house'),
   strip('strip4', 'plain'),
+  strip('strip4', 'candy', measuredSlots([[90, 830], [863, 1603], [1636, 2301], [2334, 3074]])),
   strip('strip3', 'xmas'),
   strip('strip3', 'house'),
   strip('strip3', 'plain'),
+  strip('strip3', 'candy', measuredSlots([[96, 1003], [1069, 2008], [2074, 3013]])),
   {
     id: 'grid9-house',
     kind: 'grid9',
