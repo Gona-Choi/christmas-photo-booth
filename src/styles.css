@@ -1817,3 +1817,11 @@ h4 {
 :root {
   font-synthesis: none;
 }
+.print-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.print-sheet .hint {
+  margin: 0;
+}

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCreation, updateCreation, type Creation } from '../lib/db'
 import { tr, useT } from '../lib/i18n'
+import { getFrame } from '../lib/frames'
+import { makePrintSheet } from '../lib/printSheet'
 import { printerWhir } from '../lib/sound'
 import { shareFiles, stamp, useObjectUrl } from '../lib/util'
 import { canMakeVideo, makeCreationVideo, videoExt } from '../lib/video'
@@ -65,6 +67,18 @@ export default function Done({ creationId, onHome, onArchive }: Props) {
 
   const sharePhoto = () =>
     c && void shareFiles([new File([c.image], `christmas-${stamp(c.createdAt)}.jpg`, { type: 'image/jpeg' })])
+  const isStrip = !!c && getFrame(c.frameId)?.kind !== 'grid9'
+  const [sheetBusy, setSheetBusy] = useState(false)
+  const savePrintSheet = async () => {
+    if (!c || sheetBusy) return
+    setSheetBusy(true)
+    try {
+      const sheet = await makePrintSheet(c.image)
+      await shareFiles([new File([sheet], `christmas-print-6x4-${stamp(c.createdAt)}.jpg`, { type: 'image/jpeg' })])
+    } finally {
+      setSheetBusy(false)
+    }
+  }
   const shareVideo = () =>
     c?.video &&
     void shareFiles([
@@ -106,6 +120,20 @@ export default function Done({ creationId, onHome, onArchive }: Props) {
         <button className="btn primary big" onClick={sharePhoto}>
           📥 {t('사진 저장 / 공유', 'Save / share photo')}
         </button>
+
+        {isStrip && (
+          <div className="print-sheet">
+            <button className="btn big" onClick={() => void savePrintSheet()} disabled={sheetBusy}>
+              🖨 {sheetBusy ? t('만드는 중…', 'Making…') : t('인화용 저장 (6×4)', 'Save for printing (6×4)')}
+            </button>
+            <p className="hint">
+              {t(
+                '사진관·마트에서 6×4(10×15cm)로 뽑고 가운데를 자르면 인생네컷 크기 두 장이 나와요.',
+                'Print it as 6×4 (10×15 cm) and cut down the middle for two booth-size strips.',
+              )}
+            </p>
+          </div>
+        )}
 
         {vs.s === 'making' && (
           <div className="progress">

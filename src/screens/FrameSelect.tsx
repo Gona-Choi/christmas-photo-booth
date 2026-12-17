@@ -6,7 +6,8 @@ import { useT } from '../lib/i18n'
 import FramePreview from './FramePreview'
 
 interface Props {
-  person: Person
+  /** null: picking a frame for the group 3x3 grid only. */
+  person: Person | null
   onShoot: (f: FrameDef) => void
   onFromArchive: (f: FrameDef) => void
   onBack: () => void
@@ -25,14 +26,15 @@ const KINDS: FrameKind[] = ['strip4', 'strip3', 'grid9']
 
 export default function FrameSelect({ person, onShoot, onFromArchive, onBack }: Props) {
   const t = useT()
-  const [kind, setKind] = useState<FrameKind>('strip4')
-  const [frameId, setFrameId] = useState(FRAMES[0].id)
+  const groupOnly = !person
+  const [kind, setKind] = useState<FrameKind>(groupOnly ? 'grid9' : 'strip4')
+  const [frameId, setFrameId] = useState(FRAMES.find((f) => f.kind === (groupOnly ? 'grid9' : 'strip4'))!.id)
   const list = FRAMES.filter((f) => f.kind === kind)
   const frame = FRAMES.find((f) => f.id === frameId) ?? list[0]
   const vp = useViewport()
-  // fit three strips side by side (or the one 9-grid) inside the screen
-  const stripH = Math.min(420, vp.h * 0.5, ((vp.w - 120) / 3 - 28) * 3)
-  const gridH = Math.min(420, vp.h * 0.5, (vp.w - 80) * 1.25)
+  // fit the strips side by side (or the 9-grids) inside the screen; phones scroll sideways
+  const stripH = Math.min(420, vp.h * 0.5, Math.max(200, ((vp.w - 120) / list.length - 28) * 3))
+  const gridH = Math.min(420, vp.h * 0.5, Math.max(240, ((vp.w - 80) / list.length - 28) * 1.25))
 
   return (
     <div className="frames">
@@ -40,29 +42,35 @@ export default function FrameSelect({ person, onShoot, onFromArchive, onBack }: 
         <button className="btn ghost" onClick={onBack}>
           ← {t('처음으로', 'Home')}
         </button>
-        <h2>
-          {t('', 'Hi ')}
-          <b>{person.name}</b>
-          {t('님, 프레임을 골라주세요', ', pick a frame')}
-        </h2>
+        {person ? (
+          <h2>
+            {t('', 'Hi ')}
+            <b>{person.name}</b>
+            {t('님, 프레임을 골라주세요', ', pick a frame')}
+          </h2>
+        ) : (
+          <h2>{t('단체 9분할 프레임을 골라주세요', 'Pick a frame for the group grid')}</h2>
+        )}
         <span />
       </header>
 
-      <div className="seg big">
-        {KINDS.map((k) => (
-          <button
-            key={k}
-            className={kind === k ? 'on' : ''}
-            onClick={() => {
-              setKind(k)
-              setFrameId(FRAMES.find((f) => f.kind === k)!.id)
-            }}
-          >
-            {kindLabel(k)}
-            {k === 'strip4' && <small> {t('기본', 'default')}</small>}
-          </button>
-        ))}
-      </div>
+      {!groupOnly && (
+        <div className="seg big">
+          {KINDS.map((k) => (
+            <button
+              key={k}
+              className={kind === k ? 'on' : ''}
+              onClick={() => {
+                setKind(k)
+                setFrameId(FRAMES.find((f) => f.kind === k)!.id)
+              }}
+            >
+              {kindLabel(k)}
+              {k === 'strip4' && <small> {t('기본', 'default')}</small>}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="frame-list">
         {list.map((f) => (
@@ -79,7 +87,9 @@ export default function FrameSelect({ person, onShoot, onFromArchive, onBack }: 
             📸 {t('찍고 만들기', 'Take photos')}
           </button>
         ) : (
-          <div className="muted">{t('9분할은 보관함에 있는 사진으로 만들어요', 'The 3×3 grid uses photos from the gallery')}</div>
+          <div className="muted">
+            {t('9분할은 보관함에 있는 사진으로 만들어요', 'The 3×3 grid uses photos from the gallery')}
+          </div>
         )}
         <button className="btn big" onClick={() => onFromArchive(frame)}>
           🗂 {t('보관함 사진으로 만들기', 'Use gallery photos')}
