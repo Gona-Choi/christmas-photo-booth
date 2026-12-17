@@ -22,13 +22,13 @@ function useViewport() {
   }, [])
   return vp
 }
-const KINDS: FrameKind[] = ['strip4', 'strip3', 'grid9']
+const KINDS: FrameKind[] = ['strip3', 'strip4', 'grid9']
 
 export default function FrameSelect({ person, onShoot, onFromArchive, onBack }: Props) {
   const t = useT()
   const groupOnly = !person
-  const [kind, setKind] = useState<FrameKind>(groupOnly ? 'grid9' : 'strip4')
-  const [frameId, setFrameId] = useState(FRAMES.find((f) => f.kind === (groupOnly ? 'grid9' : 'strip4'))!.id)
+  const [kind, setKind] = useState<FrameKind>(groupOnly ? 'grid9' : 'strip3')
+  const [frameId, setFrameId] = useState(FRAMES.find((f) => f.kind === (groupOnly ? 'grid9' : 'strip3'))!.id)
   const list = FRAMES.filter((f) => f.kind === kind)
   const frame = FRAMES.find((f) => f.id === frameId) ?? list[0]
   const vp = useViewport()
@@ -66,7 +66,7 @@ export default function FrameSelect({ person, onShoot, onFromArchive, onBack }: 
               }}
             >
               {kindLabel(k)}
-              {k === 'strip4' && <small> {t('기본', 'default')}</small>}
+              {k === 'strip3' && <small> {t('기본', 'default')}</small>}
             </button>
           ))}
         </div>
