@@ -30,6 +30,7 @@ const ART: Partial<Record<string, string>> = {
   'strip3-plain': '/frames/strip3-plain.png',
   'strip4-plain': '/frames/strip4-plain.png',
   'grid9-house': '/frames/grid9-house.png',
+  'grid9-green': '/frames/grid9-green.png',
 }
 const artImages = new Map<string, HTMLImageElement>()
 
@@ -118,7 +119,7 @@ export const FRAMES: FrameDef[] = [
     id: 'grid9-house',
     kind: 'grid9',
     theme: 'house',
-    label: 'House Church',
+    label: 'House Church Cream',
     width: 1500,
     height: 1875,
     slots: gridSlots(),
@@ -126,6 +127,19 @@ export const FRAMES: FrameDef[] = [
     exportScale: 1.6,
     radius: 18,
     art: ART['grid9-house'],
+  },
+  {
+    id: 'grid9-green',
+    kind: 'grid9',
+    theme: 'plain',
+    label: 'House Church Green',
+    width: 1500,
+    height: 1875,
+    slots: gridSlots(),
+    shootable: false,
+    exportScale: 1.6,
+    radius: 18,
+    art: ART['grid9-green'],
   },
 ]
 
