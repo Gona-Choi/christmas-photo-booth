@@ -12,7 +12,7 @@ Set up an iPad or a phone, and guests take photo strips, put them in Christmas f
 
 ## Features
 
-- **Photo strips:** 6 shots with a countdown, then pick your favorites for a 4 photo strip.
+- **Photo strips:** 6 shots with a countdown, then pick your favorites for a 3 or 4 photo strip.
 - **Pose ideas:** a new pose for every shot, so nobody freezes in front of the camera.
 - **Vintage booth screen:** the shooting screen looks like an old photo booth, with a red curtain and a paper poster.
 - **Print out:** when you finish, the photo slides out of a slot like a real booth print.
