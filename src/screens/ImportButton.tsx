@@ -9,7 +9,8 @@ export default function ImportButton({
   onImported,
   className = 'btn small',
 }: {
-  personId: string
+  /** A person id, or a function that finds one when the photos are picked. */
+  personId: string | (() => Promise<string>)
   onImported: (shots: Shot[]) => void
   className?: string
 }) {
@@ -32,7 +33,8 @@ export default function ImportButton({
           if (!files?.length) return
           setBusy(true)
           try {
-            onImported(await importPhotos(files, personId))
+            const id = typeof personId === 'string' ? personId : await personId()
+            onImported(await importPhotos(files, id))
           } finally {
             setBusy(false)
             e.target.value = ''

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { addCreation, getShots, listPeople, listShots, uid, type Person, type Shot } from '../lib/db'
+import { addCreation, findOrCreatePerson, getShots, listPeople, listShots, uid, type Person, type Shot } from '../lib/db'
 import ImportButton from './ImportButton'
 import { EFFECTS, type EffectId } from '../lib/effects'
 import { kindLabel, type FrameDef } from '../lib/frames'
@@ -24,6 +24,9 @@ type Drag = {
   ly: number
   mode: 'pending' | 'pan' | 'swap'
 }
+
+/** Name for photos added from the device on a group grid; never printed on the photo. */
+const IMPORT_NAMES = ['가져온 사진', 'Added photos']
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
@@ -52,6 +55,13 @@ export default function Editor({ frame, person, sessionShotIds, onDone, onBack }
     const load = view === 'session' && sessionShotIds ? getShots(sessionShotIds) : listShots()
     void load.then(setShots)
   }, [view, sessionShotIds])
+
+  // group grids have no person, so photos added from the phone go under one shared name
+  const groupImportPerson = async () => {
+    const p = await findOrCreatePerson(t(IMPORT_NAMES[0], IMPORT_NAMES[1]))
+    setPeople(await listPeople())
+    return p.id
+  }
 
   const nameOf = useMemo(() => {
     const m: Record<string, string> = {}
@@ -85,7 +95,8 @@ export default function Editor({ frame, person, sessionShotIds, onDone, onBack }
       showNames
         ? placements.map((p) => {
             const s = p && shotMeta.current[p.shotId]
-            return s ? (nameOf[s.personId] ?? null) : null
+            const name = s ? nameOf[s.personId] : undefined
+            return name && !IMPORT_NAMES.includes(name) ? name : null
           })
         : undefined,
     [showNames, placements, nameOf],
@@ -278,22 +289,20 @@ export default function Editor({ frame, person, sessionShotIds, onDone, onBack }
           </div>
         )}
 
-        {person && (
-          <div className="tray-import">
-            <ImportButton
-              personId={person.id}
-              onImported={(added) => setShots((s) => [...added, ...s])}
-            />
-            <span className="muted">{t('이 기기의 사진첩에서 골라 넣어요', 'Pick from this device’s photos')}</span>
-          </div>
-        )}
+        <div className="tray-import">
+          <ImportButton
+            personId={person ? person.id : groupImportPerson}
+            onImported={(added) => setShots((s) => [...added, ...s])}
+          />
+          <span className="muted">{t('이 기기의 사진첩에서 골라 넣어요', 'Pick from this device’s photos')}</span>
+        </div>
 
         <div className="tray">
           {groups.length === 0 || shots.length === 0 ? (
             <p className="muted">
               {person
                 ? t('사진이 아직 없어요. 찍거나 📥 사진 가져오기로 넣어주세요!', 'No photos yet. Take some or use 📥 Add photos!')
-                : t('보관함에 사진이 아직 없어요. 먼저 찍고 와주세요!', 'No photos in the gallery yet. Take some first!')}
+                : t('보관함에 사진이 아직 없어요. 찍고 오거나 📥 사진 가져오기로 넣어주세요!', 'No photos in the gallery yet. Take some or use 📥 Add photos!')}
             </p>
           ) : (
             groups.map((g) => (

@@ -33,8 +33,9 @@ export default function FrameSelect({ person, onShoot, onFromArchive, onBack }: 
   const frame = FRAMES.find((f) => f.id === frameId) ?? list[0]
   const vp = useViewport()
   // fit the strips side by side (or the 9-grids) inside the screen; phones scroll sideways
-  const stripH = Math.min(420, vp.h * 0.5, Math.max(200, ((vp.w - 120) / list.length - 28) * 3))
-  const gridH = Math.min(420, vp.h * 0.5, Math.max(240, ((vp.w - 80) / list.length - 28) * 1.25))
+  const per = (vp.w - (vp.w > 600 ? 120 : 40)) / list.length - (vp.w > 600 ? 40 : 22)
+  const stripH = Math.min(420, vp.h * 0.5, per * 3)
+  const gridH = Math.min(420, vp.h * 0.5, per * 1.25)
 
   return (
     <div className="frames">
@@ -88,7 +89,7 @@ export default function FrameSelect({ person, onShoot, onFromArchive, onBack }: 
           </button>
         ) : (
           <div className="muted">
-            {t('9분할은 보관함에 있는 사진으로 만들어요', 'The 3×3 grid uses photos from the gallery')}
+            {t('9분할은 보관함 사진이나 이 기기 사진첩의 사진으로 만들어요', 'The 3×3 grid uses gallery photos or photos from this device')}
           </div>
         )}
         <button className="btn big" onClick={() => onFromArchive(frame)}>

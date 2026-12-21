@@ -1825,3 +1825,128 @@ h4 {
 .print-sheet .hint {
   margin: 0;
 }
+
+/* Phones: the home screen scrolls, and the top buttons and the copyright line sit in the flow so nothing overlaps. */
+@media (max-width: 600px), (max-height: 640px) {
+  .home {
+    justify-content: flex-start;
+    overflow-y: auto;
+    gap: 16px;
+    padding: calc(70px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+  }
+  .home .home-lang,
+  .home .settings {
+    top: calc(14px + env(safe-area-inset-top));
+  }
+  .home .home-lang {
+    left: 14px;
+  }
+  .home .settings {
+    right: 14px;
+  }
+  .home-card {
+    margin-top: auto;
+    flex-shrink: 0;
+  }
+  .home-actions {
+    flex-shrink: 0;
+  }
+  .home-credit {
+    position: static;
+    margin-top: auto;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .frames .top h2 {
+    font-size: 17px;
+  }
+}
+
+/* Phones: one sideways photo row, so the effect and brightness controls stay in view. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .editor-panel {
+    max-height: 56dvh;
+  }
+  .panel-head {
+    padding: 8px 12px 4px;
+  }
+  .panel-title {
+    font-size: 16px;
+  }
+  .tray {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 12px 6px;
+  }
+  .tray > section {
+    flex: 0 0 auto;
+  }
+  .tray > p {
+    white-space: normal;
+  }
+  .tray h4 {
+    font-size: 14px;
+    margin: 0 0 4px;
+  }
+  .tray-grid {
+    overflow: visible;
+  }
+  .tray-item {
+    width: 84px;
+  }
+  .tray-import {
+    padding: 2px 12px 6px;
+    font-size: 12px;
+  }
+  .tools {
+    padding: 6px 12px;
+    gap: 6px;
+  }
+  .tool-block {
+    gap: 6px;
+  }
+  .tools .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .tools .chip {
+    flex: 0 0 auto;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .tools .tool-hint {
+    display: none;
+  }
+  .tools .tool-label {
+    font-size: 13px;
+  }
+  .tools .chip {
+    padding: 6px 14px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 600px) {
+  .archive .top .row {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .person h3 {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 6px;
+  }
+  .person h3 small {
+    white-space: nowrap;
+  }
+  .person h3 .btn {
+    margin-left: 0;
+  }
+  .person h3 .btn:first-of-type {
+    margin-left: auto;
+  }
+}
