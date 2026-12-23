@@ -213,9 +213,10 @@ h4 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 28px;
-  padding: 24px;
+  /* The top padding keeps the card clear of the KO/EN and remote buttons. */
+  padding: calc(76px + env(safe-area-inset-top)) 24px calc(14px + env(safe-area-inset-bottom));
+  overflow-y: auto;
   background:
     radial-gradient(circle at 12% 18%, rgba(178, 58, 72, 0.12) 0 6px, transparent 7px) 0 0 / 120px 120px,
     radial-gradient(circle at 70% 60%, rgba(47, 93, 80, 0.12) 0 5px, transparent 6px) 0 0 / 150px 150px,
@@ -223,9 +224,19 @@ h4 {
     var(--cream);
   position: relative;
 }
+/* Auto margins centre the content, but let it scroll from the top when it is too tall. */
+.home > * {
+  flex-shrink: 0;
+}
+.home > .home-card {
+  margin-top: auto;
+}
+.home > .home-actions {
+  margin-bottom: auto;
+}
 .home .settings {
   position: absolute;
-  top: 16px;
+  top: calc(16px + env(safe-area-inset-top));
   right: 20px;
 }
 .home-card {
@@ -1281,7 +1292,7 @@ h4 {
 }
 .home .home-lang {
   position: absolute;
-  top: 16px;
+  top: calc(16px + env(safe-area-inset-top));
   left: 20px;
 }
 .guest-lang {
@@ -1304,16 +1315,71 @@ h4 {
 }
 
 .home-credit {
-  position: absolute;
-  bottom: 14px;
-  left: 0;
-  right: 0;
   text-align: center;
   font-family: var(--font);
   font-size: 15px;
   letter-spacing: 0.3px;
   color: rgba(47, 93, 80, 0.6);
-  pointer-events: none;
+}
+
+/* Phones: smaller type and spacing so the whole home screen fits without overlap. */
+@media (max-width: 600px) {
+  .home {
+    gap: 16px;
+    padding: calc(60px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .home .home-lang,
+  .home .settings {
+    top: calc(10px + env(safe-area-inset-top));
+    height: 40px;
+  }
+  .home .home-lang {
+    left: 16px;
+  }
+  .home .settings {
+    right: 16px;
+  }
+  .home-lang button {
+    padding: 0 14px;
+    font-size: 15px;
+  }
+  .home-card {
+    padding: 16px 18px;
+  }
+  .home-deco {
+    font-size: 24px;
+  }
+  .home h1 .home-title {
+    max-width: 280px;
+  }
+  .home-sub {
+    font-size: 17px;
+    margin: 4px 0 12px;
+  }
+  .name-form input {
+    font-size: 19px;
+    padding: 11px 18px;
+  }
+  .people-chips .chip {
+    font-size: 15px;
+    padding: 7px 14px;
+  }
+  .home-note {
+    font-size: 12px;
+  }
+  .home-actions {
+    flex-flow: row wrap;
+    gap: 10px;
+    max-width: none;
+  }
+  .home-actions .btn {
+    flex: 1 1 auto;
+    font-size: 15px;
+    padding: 12px 14px;
+  }
+  .home-credit {
+    font-size: 12px;
+  }
 }
 
 /* Frame cards are only as wide as their preview; long names wrap instead of widening the card. */
