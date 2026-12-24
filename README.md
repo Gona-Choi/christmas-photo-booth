@@ -54,22 +54,17 @@ A photo booth that runs in the browser. Guests take photos, put them in Christma
 
 ## Bugs found and fixed
 
-**1. Buttons were covered or cut off on phones**
-
-It looked fine on a computer, but on my iPhone the buttons covered the text on the home screen, the gallery buttons were off the screen, and the photo / video switch seemed to do nothing.
-
-- **Cause:** all three came from layouts made for tall screens. The home buttons and footer used `position: absolute`. The gallery photo had a fixed height of `100dvh - 140px`, but on phones the buttons wrap and need more than 140px. On the finished screen, the buttons took all the space and the preview shrank to almost nothing, so the switch worked but nobody could see it.
-- **Fix:** put the footer back in the page flow, let the photo shrink instead of the buttons, gave the preview its own height, and let long pages scroll.
+**1. Buttons covered or cut off on phones**
+- **Cause:** fixed heights and `position: absolute` left no room on small screens.
+- **Fix:** the photo now shrinks to fit, the buttons keep their space, and long pages scroll.
 
 **2. Brightness looked weak with the Soft effect**
+- **Cause:** brightness ran first, then Soft lowered the contrast and hid the change.
+- **Fix:** effects run first, brightness last.
 
-- **Cause:** brightness ran before the effect. Soft lowers contrast, so it reduced the brightness change too, and bright areas were cut to pure white.
-- **Fix:** effects run first, then brightness. I also replaced the simple multiply with a curve that keeps detail in bright areas.
-
-**3. A thin white line next to the photos in one frame**
-
-- **Cause:** not a code bug. Reading the pixel values showed a light line, about 6px wide, inside the frame PNG itself.
-- **Fix:** repainted only those pixels. The service worker serves images from its cache first, so I also added `?v=2` to the file URL. Without it, returning visitors would still get the old image.
+**3. White line beside the photos in one frame**
+- **Cause:** the line was in the frame PNG, not in the code.
+- **Fix:** repainted those pixels and added `?v=2` to the URL, so browsers do not show the old cached image.
 
 ## Credits
 
