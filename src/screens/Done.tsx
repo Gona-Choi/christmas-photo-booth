@@ -122,12 +122,12 @@ export default function Done({ creationId, onHome, onArchive }: Props) {
         {isStrip && (
           <div className="print-sheet">
             <button className="btn big" onClick={() => void savePrintSheet()} disabled={sheetBusy}>
-              🖨 {sheetBusy ? t('만드는 중…', 'Making…') : t('인화용 저장 (6×4)', 'Save for printing (6×4)')}
+              🖨 {sheetBusy ? t('만드는 중…', 'Making…') : t('인화용 저장 (4×6)', 'Save for printing (4×6)')}
             </button>
             <p className="hint">
               {t(
-                '사진관·마트에서 6×4(10×15cm)로 뽑고 가운데를 자르면 인생네컷 크기 두 장이 나와요.',
-                'Print it as 6×4 (10×15 cm) and cut down the middle for two booth-size strips.',
+                '사진관·마트에서 4×6(10×15cm)로 뽑고 가운데를 자르면 인생네컷 크기 두 장이 나와요.',
+                'Print it as 4×6 (10×15 cm) and cut down the middle for two booth-size strips.',
               )}
             </p>
           </div>

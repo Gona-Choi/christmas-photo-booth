@@ -255,7 +255,7 @@ function Viewer(props: {
           )}
           {props.onPrint && (
             <button className="btn small" onClick={() => void print()} disabled={printBusy}>
-              🖨 {printBusy ? t('만드는 중…', 'Making…') : t('인화용 저장 (6×4)', 'Save for printing (6×4)')}
+              🖨 {printBusy ? t('만드는 중…', 'Making…') : t('인화용 저장 (4×6)', 'Save for printing (4×6)')}
             </button>
           )}
           {props.onQr && (
