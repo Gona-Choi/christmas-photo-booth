@@ -58,9 +58,9 @@ A photo booth that runs in the browser. Guests take photos, put them in Christma
 - **Cause:** fixed heights and `position: absolute` left no room on small screens.
 - **Fix:** the photo now shrinks to fit, the buttons keep their space, and long pages scroll.
 
-**2. Brightness looked weak with the Soft effect**
-- **Cause:** brightness ran first, then Soft lowered the contrast and hid the change.
-- **Fix:** effects run first, brightness last.
+**2. Photo effects did not work together**
+- **Cause:** only one effect could be used at a time, always at full strength. Brightness ran before it, so Soft lowered the contrast and hid the change.
+- **Fix:** rebuilt it as a pipeline in [`effects.ts`](src/lib/effects.ts). Every effect has its own slider and they can be mixed. They always run in the same order, with brightness last as a curve, so bright areas keep their detail.
 
 **3. Race condition: an edited photo could get the old QR link**
 - **Cause:** uploading is async. If a strip was overwritten during an upload, the finished upload saved a link to the old photo.
