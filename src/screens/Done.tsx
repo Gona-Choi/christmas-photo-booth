@@ -107,10 +107,10 @@ export default function Done({ creationId, onHome, onArchive }: Props) {
         {(vs.s === 'ready' || vs.s === 'making') && (
           <div className="seg">
             <button className={tab === 'photo' ? 'on' : ''} onClick={() => setTab('photo')}>
-              📷 {t('사진', 'Photo')}
+              {t('사진', 'Photo')}
             </button>
             <button className={tab === 'video' ? 'on' : ''} disabled={vs.s !== 'ready'} onClick={() => setTab('video')}>
-              🎬 {t('영상', 'Video')}
+              {t('영상', 'Video')}
             </button>
           </div>
         )}
@@ -159,7 +159,7 @@ export default function Done({ creationId, onHome, onArchive }: Props) {
           )}
         </p>
         <button className="btn big" onClick={onHome} disabled={vs.s === 'making'}>
-          🎄 {t('다음 사람 찍기', 'Next person')}
+          {t('다음 사람 찍기', 'Next person')}
         </button>
         <button className="btn ghost" onClick={onArchive} disabled={vs.s === 'making'}>
           🗂 {t('보관함 보기', 'Open gallery')}
