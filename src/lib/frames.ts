@@ -23,7 +23,7 @@ export interface FrameDef {
 }
 
 const ART: Partial<Record<string, string>> = {
-  'strip3-xmas': '/frames/strip3-xmas.png',
+  'strip3-xmas': '/frames/strip3-xmas.png?v=2',
   'strip4-xmas': '/frames/strip4-xmas.png',
   'strip3-house': '/frames/strip3-house.png',
   'strip4-house': '/frames/strip4-house.png',
