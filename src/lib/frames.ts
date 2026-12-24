@@ -244,9 +244,9 @@ function drawGridBackground(ctx: CanvasRenderingContext2D, f: FrameDef) {
 
 /** Tiny "ㄱㄴ" maker's mark in the bottom right corner. Drawn as lines, so it needs no Korean font. */
 function drawSignature(ctx: CanvasRenderingContext2D, f: FrameDef) {
-  const u = f.kind === 'grid9' ? 36 : 22 // size of one letter
+  const u = f.kind === 'grid9' ? 26 : 16 // size of one letter
   const margin = f.kind === 'grid9' ? 28 : 20
-  const gap = u * 0.45
+  const gap = u * 0.5
   const x = f.width - margin - u * 2 - gap
   const y = f.height - margin - u
   const x2 = x + u + gap
@@ -259,16 +259,17 @@ function drawSignature(ctx: CanvasRenderingContext2D, f: FrameDef) {
   ctx.moveTo(x2, y)
   ctx.lineTo(x2, y + u)
   ctx.lineTo(x2 + u, y + u)
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
+  // even, square-ended strokes, like a Korean gothic (sans-serif) typeface
+  ctx.lineCap = 'square'
+  ctx.lineJoin = 'miter'
   if (f.theme === 'candy') {
     // cream outline so it stays readable on the stripes
     ctx.strokeStyle = C.cream
-    ctx.lineWidth = u * 0.6
+    ctx.lineWidth = u * 0.62
     ctx.stroke()
   }
   ctx.strokeStyle = light ? C.green : C.cream
-  ctx.lineWidth = u * 0.16
+  ctx.lineWidth = u * 0.2
   ctx.stroke()
   ctx.restore()
 }
