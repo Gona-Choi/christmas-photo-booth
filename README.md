@@ -11,6 +11,12 @@ A photo booth that runs in the browser. Guests take photos, put them in Christma
 
 ![My frames](docs/images/frames.jpg)
 
+<p>
+  <img src="docs/images/phone-edit.png" alt="Editing a strip with brightness and effect sliders" width="32%" />
+  <img src="docs/images/phone-done.png" alt="Finished screen with the photo and video preview" width="32%" />
+  <img src="docs/images/phone-gallery.png" alt="Opening a finished strip from the gallery" width="32%" />
+</p>
+
 ## Features
 
 - **Shoot:** 6 photos with a countdown and a pose idea for each one. Pick the best for a 3 or 4 photo strip.
@@ -19,7 +25,7 @@ A photo booth that runs in the browser. Guests take photos, put them in Christma
 - **Video:** the countdown clips become a short silent video inside the same frame.
 - **Print:** save a 4×6 file with two strips side by side, ready to cut.
 - **Share:** a QR code sends the photo and video to a phone. A party album shows all shared photos. Both last 24 hours.
-- **Phone remote:** a second phone works as the shutter button.
+- **Remote shutter:** use a second phone (scan a QR code to pair) or a Bluetooth remote. It takes the photo right away, without waiting for the countdown.
 - **Group 3×3 grid:** mix photos from different people in one picture.
 - Korean and English, on phones, tablets and computers.
 
@@ -33,6 +39,7 @@ A photo booth that runs in the browser. Guests take photos, put them in Christma
 | Storage on the device | IndexedDB (`idb`) |
 | QR downloads, album | Supabase Storage |
 | Phone remote | Supabase Realtime |
+| Bluetooth remote | Keyboard events (remotes act like a keyboard) |
 | Hosting, cleanup job, analytics | Vercel |
 
 **One renderer for everything.** `renderFrame()` in [`render.ts`](src/lib/render.ts) draws the frame previews, the editor, the saved image and the video. They always match because they share the same code.
@@ -47,31 +54,22 @@ A photo booth that runs in the browser. Guests take photos, put them in Christma
 
 ## Bugs found and fixed
 
-Most of these came from using the app on my own iPhone, not from desktop testing.
+**1. Buttons were covered or cut off on phones**
 
-**1. Buttons covered the text on phones**
-- **Cause:** the language button, remote button and footer used `position: absolute`, so they sat on top of the card on short screens.
-- **Fix:** kept space for the top buttons, put the footer back in the normal page flow, and let the page scroll when it is too tall.
+It looked fine on a computer, but on my iPhone the buttons covered the text on the home screen, the gallery buttons were off the screen, and the photo / video switch seemed to do nothing.
 
-**2. Could not reach the buttons under a photo in the gallery**
-- **Cause:** the photo height was fixed at `100dvh - 140px`. On phones the buttons wrap to more rows and need more than 140px, so they were pushed off the screen.
-- **Fix:** made the photo the flexible part of the layout. It shrinks to fit and the buttons always keep their space.
+- **Cause:** all three came from layouts made for tall screens. The home buttons and footer used `position: absolute`. The gallery photo had a fixed height of `100dvh - 140px`, but on phones the buttons wrap and need more than 140px. On the finished screen, the buttons took all the space and the preview shrank to almost nothing, so the switch worked but nobody could see it.
+- **Fix:** put the footer back in the page flow, let the photo shrink instead of the buttons, gave the preview its own height, and let long pages scroll.
 
-**3. The photo / video switch did nothing**
-- **Cause:** the switch worked, but the preview it controls had shrunk to almost zero height because the buttons below took all the space.
-- **Fix:** gave the preview its own height on phones and moved the switch right under it.
+**2. Brightness looked weak with the Soft effect**
 
-**4. Brightness looked weak with the Soft effect**
 - **Cause:** brightness ran before the effect. Soft lowers contrast, so it reduced the brightness change too, and bright areas were cut to pure white.
-- **Fix:** changed the order to effects first, then brightness, and replaced the simple multiply with a curve.
+- **Fix:** effects run first, then brightness. I also replaced the simple multiply with a curve that keeps detail in bright areas.
 
-**5. A thin white line next to the photos in one frame**
+**3. A thin white line next to the photos in one frame**
+
 - **Cause:** not a code bug. Reading the pixel values showed a light line, about 6px wide, inside the frame PNG itself.
 - **Fix:** repainted only those pixels. The service worker serves images from its cache first, so I also added `?v=2` to the file URL. Without it, returning visitors would still get the old image.
-
-**6. An edited photo could get the old QR link**
-- **Cause:** if a strip was overwritten while its first version was still uploading, the finished upload would save a link to the old photo. This was caught while reviewing the edit feature, before release.
-- **Fix:** each edit has a timestamp. The link is saved only if the strip has not changed since the upload started.
 
 ## Run it
 
