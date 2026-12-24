@@ -296,7 +296,7 @@ function drawSignature(ctx: CanvasRenderingContext2D, f: FrameDef) {
     ctx.lineWidth = u * 0.62
     ctx.stroke()
   }
-  ctx.strokeStyle = f.id === 'grid9-verse-cream' ? C.red : light ? C.green : C.cream
+  ctx.strokeStyle = f.kind === 'grid9' && f.theme === 'house' ? C.red : light ? C.green : C.cream
   ctx.lineWidth = u * 0.2
   ctx.stroke()
   ctx.restore()
