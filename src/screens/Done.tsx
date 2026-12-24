@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCreation, updateCreation, type Creation } from '../lib/db'
 import { tr, useT } from '../lib/i18n'
-import { getFrame } from '../lib/frames'
-import { makePrintSheet } from '../lib/printSheet'
+import { canPrintSheet, sharePrintSheet } from '../lib/printSheet'
 import { printerWhir } from '../lib/sound'
 import { shareFiles, stamp, useObjectUrl } from '../lib/util'
 import { canMakeVideo, makeCreationVideo, videoExt } from '../lib/video'
@@ -67,14 +66,13 @@ export default function Done({ creationId, onHome, onArchive }: Props) {
 
   const sharePhoto = () =>
     c && void shareFiles([new File([c.image], `christmas-${stamp(c.createdAt)}.jpg`, { type: 'image/jpeg' })])
-  const isStrip = !!c && getFrame(c.frameId)?.kind !== 'grid9'
+  const isStrip = !!c && canPrintSheet(c)
   const [sheetBusy, setSheetBusy] = useState(false)
   const savePrintSheet = async () => {
     if (!c || sheetBusy) return
     setSheetBusy(true)
     try {
-      const sheet = await makePrintSheet(c.image)
-      await shareFiles([new File([sheet], `christmas-print-6x4-${stamp(c.createdAt)}.jpg`, { type: 'image/jpeg' })])
+      await sharePrintSheet(c)
     } finally {
       setSheetBusy(false)
     }

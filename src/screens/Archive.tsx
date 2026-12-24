@@ -12,6 +12,7 @@ import {
 } from '../lib/db'
 import { getFrame, kindLabel } from '../lib/frames'
 import { tr, useT } from '../lib/i18n'
+import { canPrintSheet, sharePrintSheet } from '../lib/printSheet'
 import { shareFiles, stamp, useObjectUrl } from '../lib/util'
 import { videoExt } from '../lib/video'
 import ImportButton from './ImportButton'
@@ -162,6 +163,11 @@ export default function Archive({ onBack, onGroup }: Props) {
                 }
               : undefined
           }
+          onPrint={
+            viewing.kind === 'creation' && canPrintSheet(viewing.item)
+              ? () => sharePrintSheet(viewing.item as Creation)
+              : undefined
+          }
           onQr={viewing.kind === 'creation' ? () => setQr(viewing.item as Creation) : undefined}
           onDelete={async () => {
             if (!confirm(tr('이 항목을 지울까요? 되돌릴 수 없어요.', 'Delete this? This cannot be undone.'))) return
@@ -202,11 +208,22 @@ function Viewer(props: {
   onClose: () => void
   onShare: () => void
   onShareVideo?: () => void
+  onPrint?: () => Promise<void>
   onQr?: () => void
   onDelete: () => void
 }) {
   const t = useT()
   const url = useObjectUrl(props.blob)
+  const [printBusy, setPrintBusy] = useState(false)
+  const print = async () => {
+    if (!props.onPrint || printBusy) return
+    setPrintBusy(true)
+    try {
+      await props.onPrint()
+    } finally {
+      setPrintBusy(false)
+    }
+  }
   return (
     <div className="modal" onClick={props.onClose}>
       <div className="viewer" onClick={(e) => e.stopPropagation()}>
@@ -219,6 +236,11 @@ function Viewer(props: {
           {props.onShareVideo && (
             <button className="btn small" onClick={props.onShareVideo}>
               🎬 {t('영상', 'Video')}
+            </button>
+          )}
+          {props.onPrint && (
+            <button className="btn small" onClick={() => void print()} disabled={printBusy}>
+              🖨 {printBusy ? t('만드는 중…', 'Making…') : t('인화용 저장 (6×4)', 'Save for printing (6×4)')}
             </button>
           )}
           {props.onQr && (

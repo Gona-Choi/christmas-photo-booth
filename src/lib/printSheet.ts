@@ -1,6 +1,19 @@
+import type { Creation } from './db'
+import { getFrame } from './frames'
+import { shareFiles, stamp } from './util'
+
+/** Only 2x6 strips fit two to a 6x4 print; the 3x3 grid has a different shape. */
+export const canPrintSheet = (c: Creation) => getFrame(c.frameId).kind !== 'grid9'
+
+/** Makes the 6x4 print file and opens the share sheet. */
+export async function sharePrintSheet(c: Creation) {
+  const sheet = await makePrintSheet(c.image)
+  await shareFiles([new File([sheet], `christmas-print-6x4-${stamp(c.createdAt)}.jpg`, { type: 'image/jpeg' })])
+}
+
 // A 6x4 inch print file: two copies of a 2x6 strip side by side, like a real photo booth.
 // Print it as 6x4 (10x15cm) and cut down the middle to get two strips.
-export async function makePrintSheet(strip: Blob): Promise<Blob> {
+async function makePrintSheet(strip: Blob): Promise<Blob> {
   const img = await createImageBitmap(strip)
   const w = img.width
   const h = img.height
