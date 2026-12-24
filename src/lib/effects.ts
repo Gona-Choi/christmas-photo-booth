@@ -8,47 +8,78 @@ export const EFFECTS: { id: EffectId; label: string; en: string }[] = [
   { id: 'film', label: '필름', en: 'Film' },
 ]
 
+/** Gentle S-curve around mid grey: more contrast without clipping black or white. */
+const contrast = (v: number, amount: number) => {
+  const x = Math.max(0, Math.min(1, v / 255))
+  return v + amount * 255 * (x - 0.5) * x * (1 - x) * 4
+}
+
+/** Brightness as a curve, so faces get brighter but white areas keep their detail. */
+function brightnessTable(brightness: number) {
+  const t = new Uint8ClampedArray(256)
+  const power = 1 + Math.abs(brightness) * 1.2
+  for (let i = 0; i < 256; i++) {
+    const x = i / 255
+    t[i] = 255 * (brightness >= 0 ? 1 - (1 - x) ** power : x ** power)
+  }
+  return t
+}
+
 /**
- * Applies a colour effect and a brightness adjustment in place.
+ * Applies a colour effect, then a brightness adjustment on top of it, in place.
  * brightness: -1 (darker) … 0 … 1 (brighter)
  */
 export function applyEffect(img: ImageData, effect: EffectId, brightness: number) {
   if (effect === 'none' && brightness === 0) return
   const d = img.data
-  const mul = 1 + brightness * 0.35
-  const add = brightness * 22
+  if (effect !== 'none') applyColour(d, effect)
+  if (brightness !== 0) {
+    const t = brightnessTable(brightness)
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = t[d[i]]
+      d[i + 1] = t[d[i + 1]]
+      d[i + 2] = t[d[i + 2]]
+    }
+  }
+}
+
+function applyColour(d: Uint8ClampedArray, effect: EffectId) {
   for (let i = 0; i < d.length; i += 4) {
-    let r = d[i] * mul + add
-    let g = d[i + 1] * mul + add
-    let b = d[i + 2] * mul + add
+    let r = d[i]
+    let g = d[i + 1]
+    let b = d[i + 2]
+    const y = 0.299 * r + 0.587 * g + 0.114 * b
     switch (effect) {
-      case 'mono': {
-        let y = 0.299 * r + 0.587 * g + 0.114 * b
-        y = (y - 128) * 1.1 + 128
-        r = g = b = y
+      case 'mono':
+        r = g = b = (y - 128) * 1.1 + 128
+        break
+      case 'warm': {
+        // soft golden light: strongest in the mid tones, so whites do not turn yellow
+        const mid = 1 - Math.abs(y - 128) / 128
+        r = y + (r - y) * 1.05 + 8 + 8 * mid
+        g = y + (g - y) * 1.05 + 2 + 2 * mid
+        b = y + (b - y) * 1.05 - 2 - 6 * mid
         break
       }
-      case 'warm':
-        r = r * 1.06 + 8
-        g = g * 1.01 + 3
-        b = b * 0.88
-        break
       case 'soft': {
         // lift shadows, soften contrast, a hint of pink, slightly less saturation
         r = r * 0.86 + 40
         g = g * 0.86 + 33
         b = b * 0.86 + 36
-        const y = 0.299 * r + 0.587 * g + 0.114 * b
-        r = y + (r - y) * 0.9
-        g = y + (g - y) * 0.9
-        b = y + (b - y) * 0.9
+        const l = 0.299 * r + 0.587 * g + 0.114 * b
+        r = l + (r - l) * 0.9
+        g = l + (g - l) * 0.9
+        b = l + (b - l) * 0.9
         break
       }
       case 'film': {
-        const y = 0.299 * r + 0.587 * g + 0.114 * b
-        r = (y + (r - y) * 0.75) * 0.88 + 30
-        g = (y + (g - y) * 0.75) * 0.88 + 24
-        b = (y + (b - y) * 0.75) * 0.82 + 18
+        // colour negative look: clear contrast, slightly faded blacks,
+        // cool green-blue shadows and creamy highlights
+        const hi = y / 255
+        const lo = 1 - hi
+        r = contrast(y + (r - y) * 0.92, 0.22) * 0.95 + 8 * lo + 15 * hi
+        g = contrast(y + (g - y) * 0.92, 0.22) * 0.95 + 13 * lo + 9 * hi
+        b = contrast(y + (b - y) * 0.92, 0.22) * 0.95 + 17 * lo + 5 * hi
         break
       }
     }
