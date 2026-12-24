@@ -434,7 +434,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
                 const set = (n: number) => setEffects((m) => ({ ...m, [ef.id]: n }))
                 return (
                   <div key={ef.id} className="slider">
-                    <button className={`chip ${v > 0 ? 'on' : ''}`} onClick={() => set(v > 0 ? 0 : 1)}>
+                    <button className={`chip ${v > 0 ? 'on' : ''}`} onClick={() => set(v > 0 ? 0 : 0.5)}>
                       {t(ef.label, ef.en)}
                     </button>
                     <input
