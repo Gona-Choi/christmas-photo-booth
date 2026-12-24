@@ -244,7 +244,7 @@ function drawGridBackground(ctx: CanvasRenderingContext2D, f: FrameDef) {
 
 /** Tiny "ㄱㄴ" maker's mark in the bottom right corner. Drawn as lines, so it needs no Korean font. */
 function drawSignature(ctx: CanvasRenderingContext2D, f: FrameDef) {
-  const u = f.kind === 'grid9' ? 20 : 12 // size of one letter
+  const u = f.kind === 'grid9' ? 36 : 22 // size of one letter
   const margin = f.kind === 'grid9' ? 28 : 20
   const gap = u * 0.45
   const x = f.width - margin - u * 2 - gap
