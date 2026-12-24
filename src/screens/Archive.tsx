@@ -21,11 +21,12 @@ import { AlbumQr, CreationQr } from './QrSheet'
 interface Props {
   onBack: () => void
   onGroup: () => void
+  onEdit: (c: Creation, person: Person | null) => void
 }
 
 type Viewing = { kind: 'shot'; item: Shot } | { kind: 'creation'; item: Creation }
 
-export default function Archive({ onBack, onGroup }: Props) {
+export default function Archive({ onBack, onGroup, onEdit }: Props) {
   const t = useT()
   const [people, setPeople] = useState<Person[]>([])
   const [shots, setShots] = useState<Shot[]>([])
@@ -163,6 +164,14 @@ export default function Archive({ onBack, onGroup }: Props) {
                 }
               : undefined
           }
+          onEdit={
+            viewing.kind === 'creation'
+              ? () => {
+                  const c = viewing.item as Creation
+                  onEdit(c, people.find((p) => p.id === c.personId) ?? null)
+                }
+              : undefined
+          }
           onPrint={
             viewing.kind === 'creation' && canPrintSheet(viewing.item)
               ? () => sharePrintSheet(viewing.item as Creation)
@@ -208,6 +217,7 @@ function Viewer(props: {
   onClose: () => void
   onShare: () => void
   onShareVideo?: () => void
+  onEdit?: () => void
   onPrint?: () => Promise<void>
   onQr?: () => void
   onDelete: () => void
@@ -236,6 +246,11 @@ function Viewer(props: {
           {props.onShareVideo && (
             <button className="btn small" onClick={props.onShareVideo}>
               🎬 {t('영상', 'Video')}
+            </button>
+          )}
+          {props.onEdit && (
+            <button className="btn small" onClick={props.onEdit}>
+              ✏️ {t('수정', 'Edit')}
             </button>
           )}
           {props.onPrint && (

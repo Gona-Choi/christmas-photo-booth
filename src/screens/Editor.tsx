@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { addCreation, getShots, listPeople, listShots, uid, type Person, type Shot } from '../lib/db'
+import { addCreation, getShots, listPeople, listShots, uid, updateCreation, type Creation, type Person, type Shot } from '../lib/db'
 import ImportButton from './ImportButton'
 import { EFFECTS, type EffectId } from '../lib/effects'
 import { kindLabel, type FrameDef } from '../lib/frames'
@@ -12,6 +12,8 @@ interface Props {
   person: Person | null
   /** Shots from the session that was just taken; absent = pick from the whole archive. */
   sessionShotIds?: string[]
+  /** A finished creation opened again from the gallery. */
+  editing?: Creation
   onDone: (creationId: string) => void
   onBack: () => void
 }
@@ -27,19 +29,21 @@ type Drag = {
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
-export default function Editor({ frame, person, sessionShotIds, onDone, onBack }: Props) {
+export default function Editor({ frame, person, sessionShotIds, editing, onDone, onBack }: Props) {
   const t = useT()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [people, setPeople] = useState<Person[]>([])
   const [shots, setShots] = useState<Shot[]>([])
   const [view, setView] = useState<'session' | 'all'>(sessionShotIds ? 'session' : 'all')
   const [bitmaps, setBitmaps] = useState<Record<string, PhotoSource>>({})
-  const [placements, setPlacements] = useState<(Placement | null)[]>(() => frame.slots.map(() => null))
+  const [placements, setPlacements] = useState<(Placement | null)[]>(() =>
+    frame.slots.map((_, i) => editing?.placements[i] ?? null),
+  )
   const [selected, setSelected] = useState<number | null>(null)
   const [dropTarget, setDropTarget] = useState<number | null>(null)
-  const [effect, setEffect] = useState<EffectId>('none')
-  const [brightness, setBrightness] = useState(0)
-  const [showNames, setShowNames] = useState(frame.kind === 'grid9')
+  const [effect, setEffect] = useState<EffectId>(editing?.effect ?? 'none')
+  const [brightness, setBrightness] = useState(editing?.brightness ?? 0)
+  const [showNames, setShowNames] = useState(editing?.showNames ?? frame.kind === 'grid9')
   const [toast, setToast] = useState('')
   const [saving, setSaving] = useState(false)
   const drag = useRef<Drag | null>(null)
@@ -50,8 +54,14 @@ export default function Editor({ frame, person, sessionShotIds, onDone, onBack }
   }, [])
   useEffect(() => {
     const load = view === 'session' && sessionShotIds ? getShots(sessionShotIds) : listShots()
-    void load.then(setShots)
-  }, [view, sessionShotIds])
+    void load.then((list) => {
+      setShots(list)
+      if (!editing) return
+      // Photos deleted since then leave an empty slot to fill again.
+      const have = new Set(list.map((s) => s.id))
+      setPlacements((ps) => ps.map((p) => (p && have.has(p.shotId) ? p : null)))
+    })
+  }, [view, sessionShotIds, editing])
 
   const nameOf = useMemo(() => {
     const m: Record<string, string> = {}
@@ -71,7 +81,7 @@ export default function Editor({ frame, person, sessionShotIds, onDone, onBack }
         setBitmaps((b) => (b[p.shotId] ? b : { ...b, [p.shotId]: { src: bmp, w: bmp.width, h: bmp.height } })),
       )
     }
-  }, [placements, bitmaps])
+  }, [placements, bitmaps, shots])
   const bitmapsRef = useRef(bitmaps)
   bitmapsRef.current = bitmaps
   useEffect(
@@ -88,7 +98,7 @@ export default function Editor({ frame, person, sessionShotIds, onDone, onBack }
             return s ? (nameOf[s.personId] ?? null) : null
           })
         : undefined,
-    [showNames, placements, nameOf],
+    [showNames, placements, nameOf, shots],
   )
 
   // draw
@@ -201,11 +211,32 @@ export default function Editor({ frame, person, sessionShotIds, onDone, onBack }
   const total = frame.slots.length
   const ready = filled === total && photos.every(Boolean)
 
-  const finish = useCallback(async () => {
+  const finish = useCallback(async (overwrite = false) => {
     if (!ready || saving) return
+    if (
+      overwrite &&
+      !confirm(tr('원래 완성본을 지금 모습으로 바꿀까요? 되돌릴 수 없어요.', 'Replace the original with this version? This cannot be undone.'))
+    )
+      return
     setSaving(true)
     try {
       const image = await exportFrame(frame, photos, placements, { effect, brightness, names })
+      if (overwrite && editing) {
+        // The old video and QR link show the old photo, so both are made again.
+        await updateCreation(editing.id, {
+          image,
+          placements: placements as Placement[],
+          effect,
+          brightness,
+          showNames,
+          video: undefined,
+          videoType: undefined,
+          upload: undefined,
+          editedAt: Date.now(),
+        })
+        onDone(editing.id)
+        return
+      }
       const id = uid()
       await addCreation({
         id,
@@ -223,7 +254,7 @@ export default function Editor({ frame, person, sessionShotIds, onDone, onBack }
       setSaving(false)
       flash(`${tr('저장 실패', 'Save failed')}: ${(e as Error).message}`)
     }
-  }, [ready, saving, frame, photos, placements, effect, brightness, names, person, showNames, onDone])
+  }, [ready, saving, frame, photos, placements, effect, brightness, names, person, showNames, editing, onDone])
 
   const usedAt = (shotId: string) =>
     placements.flatMap((p, i) => (p?.shotId === shotId ? [i + 1] : []))
@@ -379,8 +410,13 @@ export default function Editor({ frame, person, sessionShotIds, onDone, onBack }
           <button className="btn ghost" onClick={autoFill} disabled={filled === total}>
             {t('자동 채우기', 'Auto-fill')}
           </button>
+          {editing && (
+            <button className="btn" onClick={() => void finish(true)} disabled={!ready || saving}>
+              {t('덮어쓰기', 'Overwrite')}
+            </button>
+          )}
           <button className="btn primary" onClick={() => void finish()} disabled={!ready || saving}>
-            {saving ? t('만드는 중…', 'Making…') : t('완성하기 ✨', 'Finish ✨')}
+            {saving ? t('만드는 중…', 'Making…') : editing ? t('새로 저장', 'Save as new') : t('완성하기 ✨', 'Finish ✨')}
           </button>
         </footer>
       </aside>

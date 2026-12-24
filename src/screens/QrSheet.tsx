@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { renderSVG } from 'uqr'
 import { albumLink, cloudReady, downloadLink, isFresh, KEEP_MS, uploadCreation } from '../lib/cloud'
-import { updateCreation, type Creation } from '../lib/db'
+import { getCreation, updateCreation, type Creation } from '../lib/db'
 import { tr, useT } from '../lib/i18n'
 
 export function Qr({ text, size = 260 }: { text: string; size?: number }) {
@@ -41,14 +41,16 @@ function Shell({ title, children, onClose }: { title: string; children: React.Re
 // One upload per creation at a time, even if the sheet is opened twice.
 const inflight = new Map<string, Promise<{ id: string; at: number }>>()
 function uploadOnce(c: Creation) {
-  let p = inflight.get(c.id)
+  const key = `${c.id}@${c.editedAt ?? 0}`
+  let p = inflight.get(key)
   if (!p) {
     p = uploadCreation(c).then(async (u) => {
-      await updateCreation(c.id, { upload: u })
+      // Skip if it was edited meanwhile: this link shows the old photo.
+      if ((await getCreation(c.id))?.editedAt === c.editedAt) await updateCreation(c.id, { upload: u })
       return u
     })
-    inflight.set(c.id, p)
-    void p.catch(() => undefined).finally(() => inflight.delete(c.id))
+    inflight.set(key, p)
+    void p.catch(() => undefined).finally(() => inflight.delete(key))
   }
   return p
 }

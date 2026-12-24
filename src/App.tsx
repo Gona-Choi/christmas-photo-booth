@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import type { Person } from './lib/db'
+import type { Creation, Person } from './lib/db'
 import { requestPersistence } from './lib/db'
 import { useRemoteHost } from './lib/remote'
-import { type FrameDef } from './lib/frames'
+import { getFrame, type FrameDef } from './lib/frames'
 import { unlockAudio } from './lib/sound'
 import { ensureFonts } from './lib/util'
 import Archive from './screens/Archive'
@@ -20,7 +20,7 @@ type Screen =
   /** person is null when picking a frame for the group 3x3 grid. */
   | { name: 'frames'; person: Person | null }
   | { name: 'camera'; person: Person; frame: FrameDef }
-  | { name: 'editor'; person: Person | null; frame: FrameDef; shotIds?: string[] }
+  | { name: 'editor'; person: Person | null; frame: FrameDef; shotIds?: string[]; editing?: Creation }
   | { name: 'done'; creationId: string }
   | { name: 'archive' }
 
@@ -91,11 +91,16 @@ function Booth() {
     case 'editor':
       view = (
         <Editor
-          key={screen.frame.id + (screen.shotIds?.join() ?? '')}
+          key={screen.frame.id + (screen.shotIds?.join() ?? '') + (screen.editing?.id ?? '')}
           frame={screen.frame}
           person={screen.person}
           sessionShotIds={screen.shotIds}
-          onBack={() => (screen.person ? setScreen({ name: 'frames', person: screen.person }) : home())}
+          editing={screen.editing}
+          onBack={() => {
+            if (screen.editing) setScreen({ name: 'archive' })
+            else if (screen.person) setScreen({ name: 'frames', person: screen.person })
+            else home()
+          }}
           onDone={(creationId) => setScreen({ name: 'done', creationId })}
         />
       )
@@ -104,7 +109,15 @@ function Booth() {
       view = <Done creationId={screen.creationId} onHome={home} onArchive={() => setScreen({ name: 'archive' })} />
       break
     case 'archive':
-      view = <Archive onBack={home} onGroup={group} />
+      view = (
+        <Archive
+          onBack={home}
+          onGroup={group}
+          onEdit={(editing, person) =>
+            setScreen({ name: 'editor', person, frame: getFrame(editing.frameId), editing })
+          }
+        />
+      )
       break
   }
 

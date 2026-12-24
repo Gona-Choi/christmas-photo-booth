@@ -37,6 +37,8 @@ export interface Creation {
   videoType?: string
   /** Last QR upload (files are readable for 24 hours). */
   upload?: { id: string; at: number }
+  /** Set when the creation was overwritten from the gallery. */
+  editedAt?: number
 }
 
 interface BoothDB extends DBSchema {

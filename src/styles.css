@@ -685,6 +685,7 @@ h4 {
 }
 .panel-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
   padding: 10px 14px 16px;
@@ -884,10 +885,12 @@ h4 {
 .viewer-bar {
   flex-shrink: 0;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
   align-items: center;
   background: white;
-  border-radius: 999px;
+  border-radius: 28px;
   padding: 6px 8px 6px 18px;
   color: var(--green);
 }
@@ -1898,4 +1901,37 @@ h4 {
 }
 .print-sheet .hint {
   margin: 0;
+}
+
+/* Editor buttons: one row on phones, and always reachable on short landscape screens. */
+@media (max-width: 600px) {
+  .panel-foot {
+    gap: 6px;
+    padding: 8px 10px 10px;
+  }
+  .panel-foot .btn {
+    font-size: 16px;
+    padding: 11px 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .editor {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .editor-panel {
+    overflow-y: auto;
+  }
+  .editor-panel > * {
+    flex-shrink: 0;
+  }
+  .tray {
+    flex: none;
+  }
+  .panel-foot {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    border-top: 2px solid var(--cream-deep);
+    padding: 8px 14px;
+  }
 }
