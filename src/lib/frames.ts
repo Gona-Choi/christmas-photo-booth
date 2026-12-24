@@ -242,10 +242,42 @@ function drawGridBackground(ctx: CanvasRenderingContext2D, f: FrameDef) {
   star(ctx, W - 170, footMid, 12, C.gold)
 }
 
+/** Tiny "ㄱㄴ" maker's mark in the bottom right corner. Drawn as lines, so it needs no Korean font. */
+function drawSignature(ctx: CanvasRenderingContext2D, f: FrameDef) {
+  const u = f.kind === 'grid9' ? 20 : 12 // size of one letter
+  const margin = f.kind === 'grid9' ? 28 : 20
+  const gap = u * 0.45
+  const x = f.width - margin - u * 2 - gap
+  const y = f.height - margin - u
+  const x2 = x + u + gap
+  const light = f.theme === 'house' || f.theme === 'candy'
+  ctx.save()
+  ctx.beginPath()
+  ctx.moveTo(x, y)
+  ctx.lineTo(x + u, y)
+  ctx.lineTo(x + u, y + u)
+  ctx.moveTo(x2, y)
+  ctx.lineTo(x2, y + u)
+  ctx.lineTo(x2 + u, y + u)
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  if (f.theme === 'candy') {
+    // cream outline so it stays readable on the stripes
+    ctx.strokeStyle = C.cream
+    ctx.lineWidth = u * 0.6
+    ctx.stroke()
+  }
+  ctx.strokeStyle = light ? C.green : C.cream
+  ctx.lineWidth = u * 0.16
+  ctx.stroke()
+  ctx.restore()
+}
+
 /** Everything that sits on top of the photos (borders, corner decorations, name tags). */
 export function drawOverlay(ctx: CanvasRenderingContext2D, f: FrameDef, names?: (string | null)[]) {
   const art = artFor(f)
   if (art) ctx.drawImage(art, 0, 0, f.width, f.height)
+  drawSignature(ctx, f)
   const border = f.theme === 'house' ? C.creamDeep : 'rgba(251,244,232,0.9)'
   ctx.save()
   for (const s of art || (f.theme === 'xmas' && f.kind !== 'grid9') ? [] : f.slots) {
