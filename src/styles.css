@@ -816,9 +816,13 @@ h4 {
   inset: 0;
   background: rgba(20, 30, 26, 0.6);
   display: grid;
-  place-items: center;
+  /* One row as tall as the screen; a sheet that is taller scrolls from its top. */
+  grid-template-rows: minmax(0, 1fr);
+  place-items: safe center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 40;
-  padding: 24px;
+  padding: calc(16px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom));
   animation: fadein 0.15s both;
 }
 .sheet {
@@ -871,11 +875,14 @@ h4 {
 }
 .viewer img {
   max-width: 100%;
-  max-height: calc(100dvh - 140px);
+  /* The photo shrinks so the buttons below always stay on screen. */
+  flex: 0 1 auto;
+  min-height: 0;
+  object-fit: contain;
   border-radius: 6px;
-  background: white;
 }
 .viewer-bar {
+  flex-shrink: 0;
   display: flex;
   gap: 10px;
   align-items: center;
@@ -1057,6 +1064,7 @@ h4 {
   }
   .archive .top .row {
     grid-column: 1 / -1;
+    flex-wrap: wrap;
     justify-content: center;
   }
   .archive-body {
