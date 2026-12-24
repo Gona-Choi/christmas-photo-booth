@@ -29,11 +29,12 @@ function brightnessTable(brightness: number) {
 /**
  * Applies a colour effect, then a brightness adjustment on top of it, in place.
  * brightness: -1 (darker) … 0 … 1 (brighter)
+ * strength: 0 (no effect) … 1 (full effect)
  */
-export function applyEffect(img: ImageData, effect: EffectId, brightness: number) {
+export function applyEffect(img: ImageData, effect: EffectId, brightness: number, strength = 1) {
   if (effect === 'none' && brightness === 0) return
   const d = img.data
-  if (effect !== 'none') applyColour(d, effect)
+  if (effect !== 'none' && strength > 0) applyColour(d, effect, strength)
   if (brightness !== 0) {
     const t = brightnessTable(brightness)
     for (let i = 0; i < d.length; i += 4) {
@@ -44,7 +45,7 @@ export function applyEffect(img: ImageData, effect: EffectId, brightness: number
   }
 }
 
-function applyColour(d: Uint8ClampedArray, effect: EffectId) {
+function applyColour(d: Uint8ClampedArray, effect: EffectId, strength: number) {
   for (let i = 0; i < d.length; i += 4) {
     let r = d[i]
     let g = d[i + 1]
@@ -92,8 +93,8 @@ function applyColour(d: Uint8ClampedArray, effect: EffectId) {
         break
       }
     }
-    d[i] = r
-    d[i + 1] = g
-    d[i + 2] = b
+    d[i] += (r - d[i]) * strength
+    d[i + 1] += (g - d[i + 1]) * strength
+    d[i + 2] += (b - d[i + 2]) * strength
   }
 }

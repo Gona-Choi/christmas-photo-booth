@@ -42,6 +42,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
   const [selected, setSelected] = useState<number | null>(null)
   const [dropTarget, setDropTarget] = useState<number | null>(null)
   const [effect, setEffect] = useState<EffectId>(editing?.effect ?? 'none')
+  const [strength, setStrength] = useState(editing?.strength ?? 1)
   const [brightness, setBrightness] = useState(editing?.brightness ?? 0)
   const [showNames, setShowNames] = useState(editing?.showNames ?? frame.kind === 'grid9')
   const [toast, setToast] = useState('')
@@ -110,6 +111,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
         scale: displayScale,
         effect,
         brightness,
+        strength,
         names,
         selected,
         dropTarget,
@@ -117,7 +119,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
       })
     })
     return () => cancelAnimationFrame(id)
-  }, [frame, photos, placements, effect, brightness, names, selected, dropTarget, displayScale])
+  }, [frame, photos, placements, effect, brightness, strength, names, selected, dropTarget, displayScale])
 
   const flash = (msg: string) => {
     setToast(msg)
@@ -220,7 +222,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
       return
     setSaving(true)
     try {
-      const image = await exportFrame(frame, photos, placements, { effect, brightness, names })
+      const image = await exportFrame(frame, photos, placements, { effect, brightness, strength, names })
       if (overwrite && editing) {
         // The old video and QR link show the old photo, so both are made again.
         await updateCreation(editing.id, {
@@ -228,6 +230,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
           placements: placements as Placement[],
           effect,
           brightness,
+          strength,
           showNames,
           video: undefined,
           videoType: undefined,
@@ -247,6 +250,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
         placements: placements as Placement[],
         effect,
         brightness,
+        strength,
         showNames,
       })
       onDone(id)
@@ -254,7 +258,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
       setSaving(false)
       flash(`${tr('저장 실패', 'Save failed')}: ${(e as Error).message}`)
     }
-  }, [ready, saving, frame, photos, placements, effect, brightness, names, person, showNames, editing, onDone])
+  }, [ready, saving, frame, photos, placements, effect, brightness, strength, names, person, showNames, editing, onDone])
 
   const usedAt = (shotId: string) =>
     placements.flatMap((p, i) => (p?.shotId === shotId ? [i + 1] : []))
@@ -386,6 +390,19 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
                 </button>
               ))}
             </div>
+            {effect !== 'none' && (
+              <label className="slider">
+                <span>{t('효과 세기', 'Strength')}</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={strength}
+                  onChange={(e) => setStrength(Number(e.target.value))}
+                />
+              </label>
+            )}
             <label className="slider">
               <span>{t('밝기', 'Brightness')}</span>
               <input

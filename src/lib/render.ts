@@ -40,6 +40,8 @@ export interface RenderOptions {
   scale: number
   effect: EffectId
   brightness: number
+  /** How strong the effect is, 0 to 1 (default 1). */
+  strength?: number
   names?: (string | null)[]
   /** Editor-only highlights. */
   selected?: number | null
@@ -110,7 +112,7 @@ export function renderFrame(
       const w = Math.ceil(slot.w * S)
       const h = Math.ceil(slot.h * S)
       const data = ctx.getImageData(x, y, w, h)
-      applyEffect(data, o.effect, o.brightness)
+      applyEffect(data, o.effect, o.brightness, o.strength)
       // putImageData ignores clipping, so restore the rounded corners afterwards via overlay border
       ctx.putImageData(data, x, y)
     })

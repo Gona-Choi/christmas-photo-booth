@@ -31,6 +31,8 @@ export interface Creation {
   placements: Placement[]
   effect: EffectId
   brightness: number
+  /** Effect strength, 0 to 1; missing on older creations, which means 1. */
+  strength?: number
   showNames: boolean
   /** Silent MP4/WebM made from the countdown clips. */
   video?: Blob

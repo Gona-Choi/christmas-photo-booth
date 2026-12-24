@@ -104,6 +104,7 @@ export async function makeCreationVideo(
       scale: W / frame.width,
       effect: c.effect,
       brightness: c.brightness,
+      strength: c.strength,
       names,
     })
 
