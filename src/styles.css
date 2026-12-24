@@ -1965,3 +1965,38 @@ h4 {
   background: var(--green);
   color: var(--cream);
 }
+
+/* ---------- done: the preview is always visible, the page scrolls when it is too tall ---------- */
+.done {
+  grid-template-rows: minmax(0, 1fr);
+}
+.done-side {
+  justify-content: safe center;
+  overflow-y: auto;
+}
+.done-side > * {
+  flex-shrink: 0;
+}
+@media (orientation: portrait) {
+  .done {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .done {
+    display: block;
+    overflow-y: auto;
+  }
+  .done-image {
+    height: 56dvh;
+  }
+  .done-side {
+    overflow: visible;
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+  /* The photo / video switch sits right under the preview it changes. */
+  .done-side .seg {
+    order: -1;
+    align-self: center;
+  }
+}
