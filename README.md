@@ -48,8 +48,6 @@ A photo booth that runs in the browser. Guests take photos, put them in Christma
 
 **Edits are saved as settings.** Each strip keeps its photo positions, zoom, effect levels and brightness as well as the final image. This is why it can be opened and changed again without losing quality.
 
-**Effects work on pixels.** Each effect is blended by its slider value. Brightness is applied last, as a curve, so faces get brighter but white walls keep their detail. See [`effects.ts`](src/lib/effects.ts).
-
 **Shared files expire in two steps.** A Supabase row level security policy blocks reading after 24 hours, and a daily Vercel cron job deletes the old files.
 
 ## Bugs found and fixed
