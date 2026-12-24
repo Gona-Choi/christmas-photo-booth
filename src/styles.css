@@ -1935,3 +1935,23 @@ h4 {
     padding: 8px 14px;
   }
 }
+
+/* ---------- effect sliders ---------- */
+.effect-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.effect-sliders {
+  display: grid;
+  gap: 6px;
+}
+.effect-sliders .chip {
+  width: 96px;
+  padding: 6px 4px;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.effect-sliders input {
+  min-width: 0;
+}

@@ -1,4 +1,4 @@
-import { applyEffect, type EffectId } from './effects'
+import { applyEffect, hasEffect, type EffectMix } from './effects'
 import { drawBackground, drawOverlay, type FrameDef, type Rect } from './frames'
 import { C } from './deco'
 
@@ -38,10 +38,8 @@ function paintBackground(ctx: CanvasRenderingContext2D, f: FrameDef, S: number) 
 
 export interface RenderOptions {
   scale: number
-  effect: EffectId
+  effects: EffectMix
   brightness: number
-  /** How strong the effect is, 0 to 1 (default 1). */
-  strength?: number
   names?: (string | null)[]
   /** Editor-only highlights. */
   selected?: number | null
@@ -103,7 +101,7 @@ export function renderFrame(
   })
 
   // pixel effect, slot by slot, before decorations go on top
-  if (o.effect !== 'none' || o.brightness !== 0) {
+  if (hasEffect(o.effects) || o.brightness !== 0) {
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     f.slots.forEach((slot, i) => {
       if (!photos[i]) return
@@ -112,7 +110,7 @@ export function renderFrame(
       const w = Math.ceil(slot.w * S)
       const h = Math.ceil(slot.h * S)
       const data = ctx.getImageData(x, y, w, h)
-      applyEffect(data, o.effect, o.brightness, o.strength)
+      applyEffect(data, o.effects, o.brightness)
       // putImageData ignores clipping, so restore the rounded corners afterwards via overlay border
       ctx.putImageData(data, x, y)
     })

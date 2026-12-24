@@ -1,4 +1,5 @@
 import { getShots, listPeople, type Creation } from './db'
+import { mixOf } from './effects'
 import { getFrame } from './frames'
 import { renderFrame, type PhotoSource } from './render'
 import { sleep } from './util'
@@ -102,9 +103,8 @@ export async function makeCreationVideo(
   const draw = (live: boolean) =>
     renderFrame(ctx, frame, sources(live), c.placements, {
       scale: W / frame.width,
-      effect: c.effect,
+      effects: mixOf(c),
       brightness: c.brightness,
-      strength: c.strength,
       names,
     })
 

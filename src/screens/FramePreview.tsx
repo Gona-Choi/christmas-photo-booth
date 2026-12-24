@@ -13,7 +13,7 @@ export default function FramePreview({ frame, height }: { frame: FrameDef; heigh
       if (!alive || !ref.current) return
       renderFrame(ref.current.getContext('2d')!, frame, [], [], {
         scale,
-        effect: 'none',
+        effects: {},
         brightness: 0,
         emptyHints: true,
       })

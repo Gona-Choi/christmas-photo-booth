@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
-import type { EffectId } from './effects'
+import type { EffectId, EffectMix } from './effects'
 import type { Placement } from './render'
 
 export interface Person {
@@ -29,10 +29,10 @@ export interface Creation {
   createdAt: number
   image: Blob
   placements: Placement[]
-  effect: EffectId
+  effects?: EffectMix
+  /** Older creations: one effect at full strength. */
+  effect?: EffectId | 'none'
   brightness: number
-  /** Effect strength, 0 to 1; missing on older creations, which means 1. */
-  strength?: number
   showNames: boolean
   /** Silent MP4/WebM made from the countdown clips. */
   video?: Blob

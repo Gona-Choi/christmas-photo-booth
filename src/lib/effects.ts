@@ -1,13 +1,27 @@
 /** 'warm' is no longer offered, but older creations saved with it still open. */
-export type EffectId = 'none' | 'soft' | 'cool' | 'warm' | 'mono' | 'film'
+export type EffectId = 'soft' | 'cool' | 'film' | 'mono' | 'warm'
+
+/** How strong each effect is, 0 to 1. Missing means off; several can be mixed. */
+export type EffectMix = Partial<Record<EffectId, number>>
 
 export const EFFECTS: { id: EffectId; label: string; en: string }[] = [
-  { id: 'none', label: '원본', en: 'Original' },
   { id: 'soft', label: '뽀샤시', en: 'Soft' },
   { id: 'cool', label: '차갑게', en: 'Cool' },
-  { id: 'mono', label: '흑백', en: 'B&W' },
   { id: 'film', label: '필름', en: 'Film' },
+  { id: 'mono', label: '흑백', en: 'B&W' },
 ]
+export const OLD_WARM = { id: 'warm', label: '따뜻하게', en: 'Warm' } as const
+
+/** Black and white goes last, so it stays grey whatever it is mixed with. */
+const ORDER: EffectId[] = ['warm', 'cool', 'film', 'soft', 'mono']
+
+export const hasEffect = (mix: EffectMix) => ORDER.some((id) => (mix[id] ?? 0) > 0)
+
+/** The effects of a saved creation; older ones have a single effect at full strength. */
+export function mixOf(c: { effects?: EffectMix; effect?: EffectId | 'none' }): EffectMix {
+  if (c.effects) return c.effects
+  return c.effect && c.effect !== 'none' ? { [c.effect]: 1 } : {}
+}
 
 /** Gentle S-curve around mid grey: more contrast without clipping black or white. */
 const contrast = (v: number, amount: number) => {
@@ -27,14 +41,15 @@ function brightnessTable(brightness: number) {
 }
 
 /**
- * Applies a colour effect, then a brightness adjustment on top of it, in place.
+ * Applies the colour effects, then a brightness adjustment on top, in place.
  * brightness: -1 (darker) … 0 … 1 (brighter)
- * strength: 0 (no effect) … 1 (full effect)
  */
-export function applyEffect(img: ImageData, effect: EffectId, brightness: number, strength = 1) {
-  if (effect === 'none' && brightness === 0) return
+export function applyEffect(img: ImageData, mix: EffectMix, brightness: number) {
   const d = img.data
-  if (effect !== 'none' && strength > 0) applyColour(d, effect, strength)
+  for (const id of ORDER) {
+    const strength = mix[id] ?? 0
+    if (strength > 0) applyColour(d, id, strength)
+  }
   if (brightness !== 0) {
     const t = brightnessTable(brightness)
     for (let i = 0; i < d.length; i += 4) {

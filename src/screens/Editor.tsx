@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { addCreation, getShots, listPeople, listShots, uid, updateCreation, type Creation, type Person, type Shot } from '../lib/db'
 import ImportButton from './ImportButton'
-import { EFFECTS, type EffectId } from '../lib/effects'
+import { EFFECTS, hasEffect, mixOf, OLD_WARM, type EffectMix } from '../lib/effects'
 import { kindLabel, type FrameDef } from '../lib/frames'
 import { tr, useT } from '../lib/i18n'
 import { exportFrame, photoRect, renderFrame, type PhotoSource, type Placement } from '../lib/render'
@@ -41,8 +41,8 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
   )
   const [selected, setSelected] = useState<number | null>(null)
   const [dropTarget, setDropTarget] = useState<number | null>(null)
-  const [effect, setEffect] = useState<EffectId>(editing?.effect ?? 'none')
-  const [strength, setStrength] = useState(editing?.strength ?? 1)
+  const [startMix] = useState<EffectMix>(() => (editing ? mixOf(editing) : {}))
+  const [effects, setEffects] = useState(startMix)
   const [brightness, setBrightness] = useState(editing?.brightness ?? 0)
   const [showNames, setShowNames] = useState(editing?.showNames ?? frame.kind === 'grid9')
   const [toast, setToast] = useState('')
@@ -109,9 +109,8 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
     const id = requestAnimationFrame(() => {
       renderFrame(c.getContext('2d')!, frame, photos, placements, {
         scale: displayScale,
-        effect,
+        effects,
         brightness,
-        strength,
         names,
         selected,
         dropTarget,
@@ -119,7 +118,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
       })
     })
     return () => cancelAnimationFrame(id)
-  }, [frame, photos, placements, effect, brightness, strength, names, selected, dropTarget, displayScale])
+  }, [frame, photos, placements, effects, brightness, names, selected, dropTarget, displayScale])
 
   const flash = (msg: string) => {
     setToast(msg)
@@ -222,15 +221,14 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
       return
     setSaving(true)
     try {
-      const image = await exportFrame(frame, photos, placements, { effect, brightness, strength, names })
+      const image = await exportFrame(frame, photos, placements, { effects, brightness, names })
       if (overwrite && editing) {
         // The old video and QR link show the old photo, so both are made again.
         await updateCreation(editing.id, {
           image,
           placements: placements as Placement[],
-          effect,
+          effects,
           brightness,
-          strength,
           showNames,
           video: undefined,
           videoType: undefined,
@@ -248,9 +246,8 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
         createdAt: Date.now(),
         image,
         placements: placements as Placement[],
-        effect,
+        effects,
         brightness,
-        strength,
         showNames,
       })
       onDone(id)
@@ -258,7 +255,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
       setSaving(false)
       flash(`${tr('저장 실패', 'Save failed')}: ${(e as Error).message}`)
     }
-  }, [ready, saving, frame, photos, placements, effect, brightness, strength, names, person, showNames, editing, onDone])
+  }, [ready, saving, frame, photos, placements, effects, brightness, names, person, showNames, editing, onDone])
 
   const usedAt = (shotId: string) =>
     placements.flatMap((p, i) => (p?.shotId === shotId ? [i + 1] : []))
@@ -382,38 +379,55 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
           )}
 
           <div className="tool-block">
-            <div className="tool-label">{t('효과', 'Effect')}</div>
-            <div className="chips">
-              {EFFECTS.map((ef) => (
-                <button key={ef.id} className={`chip ${effect === ef.id ? 'on' : ''}`} onClick={() => setEffect(ef.id)}>
-                  {t(ef.label, ef.en)}
-                </button>
-              ))}
+            <div className="tool-label effect-head">
+              {t('효과', 'Effects')}
+              <button
+                className="btn tiny"
+                disabled={!hasEffect(effects) && brightness === 0}
+                onClick={() => {
+                  setEffects({})
+                  setBrightness(0)
+                }}
+              >
+                {t('원본으로', 'Reset')}
+              </button>
             </div>
-            {effect !== 'none' && (
-              <label className="slider">
-                <span>{t('효과 세기', 'Strength')}</span>
+            <div className="effect-sliders">
+              {(startMix.warm ? [...EFFECTS, OLD_WARM] : EFFECTS).map((ef) => {
+                const v = effects[ef.id] ?? 0
+                const set = (n: number) => setEffects((m) => ({ ...m, [ef.id]: n }))
+                return (
+                  <div key={ef.id} className="slider">
+                    <button className={`chip ${v > 0 ? 'on' : ''}`} onClick={() => set(v > 0 ? 0 : 1)}>
+                      {t(ef.label, ef.en)}
+                    </button>
+                    <input
+                      type="range"
+                      aria-label={t(ef.label, ef.en)}
+                      min={0}
+                      max={1}
+                      step={0.02}
+                      value={v}
+                      onChange={(e) => set(Number(e.target.value))}
+                    />
+                  </div>
+                )
+              })}
+              <div className="slider">
+                <button className={`chip ${brightness !== 0 ? 'on' : ''}`} onClick={() => setBrightness(brightness !== 0 ? 0 : 0.3)}>
+                  {t('밝기', 'Brightness')}
+                </button>
                 <input
                   type="range"
-                  min={0}
-                  max={1}
+                  aria-label={t('밝기', 'Brightness')}
+                  min={-0.6}
+                  max={0.6}
                   step={0.02}
-                  value={strength}
-                  onChange={(e) => setStrength(Number(e.target.value))}
+                  value={brightness}
+                  onChange={(e) => setBrightness(Number(e.target.value))}
                 />
-              </label>
-            )}
-            <label className="slider">
-              <span>{t('밝기', 'Brightness')}</span>
-              <input
-                type="range"
-                min={-0.6}
-                max={0.6}
-                step={0.02}
-                value={brightness}
-                onChange={(e) => setBrightness(Number(e.target.value))}
-              />
-            </label>
+              </div>
+            </div>
             {frame.kind === 'grid9' && (
               <label className="toggle">
                 <input type="checkbox" checked={showNames} onChange={(e) => setShowNames(e.target.checked)} />
