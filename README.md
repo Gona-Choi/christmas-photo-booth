@@ -62,9 +62,9 @@ A photo booth that runs in the browser. Guests take photos, put them in Christma
 - **Cause:** brightness ran first, then Soft lowered the contrast and hid the change.
 - **Fix:** effects run first, brightness last.
 
-**3. White line beside the photos in one frame**
-- **Cause:** the line was in the frame PNG, not in the code.
-- **Fix:** repainted those pixels and added `?v=2` to the URL, so browsers do not show the old cached image.
+**3. Race condition: an edited photo could get the old QR link**
+- **Cause:** uploading is async. If a strip was overwritten during an upload, the finished upload saved a link to the old photo.
+- **Fix:** each edit gets a timestamp (`editedAt`). The link is saved only if it still matches, and duplicate uploads share one Promise. See [`QrSheet.tsx`](src/screens/QrSheet.tsx). Caught in code review, before release.
 
 ## Credits
 
