@@ -1955,3 +1955,13 @@ h4 {
 .effect-sliders input {
   min-width: 0;
 }
+/* Held down to see the original, so a long press must not scroll or select. */
+.compare {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.btn.compare.on {
+  background: var(--green);
+  color: var(--cream);
+}

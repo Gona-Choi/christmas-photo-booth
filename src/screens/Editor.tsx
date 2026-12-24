@@ -44,6 +44,8 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
   const [startMix] = useState<EffectMix>(() => (editing ? mixOf(editing) : {}))
   const [effects, setEffects] = useState(startMix)
   const [brightness, setBrightness] = useState(editing?.brightness ?? 0)
+  /** True while the compare button is held down: shows the photos without effects. */
+  const [comparing, setComparing] = useState(false)
   const [showNames, setShowNames] = useState(editing?.showNames ?? frame.kind === 'grid9')
   const [toast, setToast] = useState('')
   const [saving, setSaving] = useState(false)
@@ -109,8 +111,8 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
     const id = requestAnimationFrame(() => {
       renderFrame(c.getContext('2d')!, frame, photos, placements, {
         scale: displayScale,
-        effects,
-        brightness,
+        effects: comparing ? {} : effects,
+        brightness: comparing ? 0 : brightness,
         names,
         selected,
         dropTarget,
@@ -118,7 +120,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
       })
     })
     return () => cancelAnimationFrame(id)
-  }, [frame, photos, placements, effects, brightness, names, selected, dropTarget, displayScale])
+  }, [frame, photos, placements, effects, brightness, comparing, names, selected, dropTarget, displayScale])
 
   const flash = (msg: string) => {
     setToast(msg)
@@ -381,16 +383,36 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
           <div className="tool-block">
             <div className="tool-label effect-head">
               {t('밝기 · 효과', 'Brightness · Effects')}
-              <button
-                className="btn tiny"
-                disabled={!hasEffect(effects) && brightness === 0}
-                onClick={() => {
-                  setEffects({})
-                  setBrightness(0)
-                }}
-              >
-                {t('원본으로', 'Reset')}
-              </button>
+              <div className="row">
+                <button
+                  className={`btn tiny compare ${comparing ? 'on' : ''}`}
+                  disabled={!hasEffect(effects) && brightness === 0}
+                  onPointerDown={(e) => {
+                    // Keep getting events if the finger slides off, so letting go always ends it.
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                    setComparing(true)
+                  }}
+                  onPointerUp={() => setComparing(false)}
+                  onPointerCancel={() => setComparing(false)}
+                  onLostPointerCapture={() => setComparing(false)}
+                  onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && setComparing(true)}
+                  onKeyUp={() => setComparing(false)}
+                  onBlur={() => setComparing(false)}
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  👀 {t('비교하기', 'Compare')}
+                </button>
+                <button
+                  className="btn tiny"
+                  disabled={!hasEffect(effects) && brightness === 0}
+                  onClick={() => {
+                    setEffects({})
+                    setBrightness(0)
+                  }}
+                >
+                  {t('원본으로', 'Reset')}
+                </button>
+              </div>
             </div>
             <div className="effect-sliders">
               <div className="slider">
