@@ -380,7 +380,7 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
 
           <div className="tool-block">
             <div className="tool-label effect-head">
-              {t('효과', 'Effects')}
+              {t('밝기 · 효과', 'Brightness · Effects')}
               <button
                 className="btn tiny"
                 disabled={!hasEffect(effects) && brightness === 0}
@@ -393,6 +393,20 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
               </button>
             </div>
             <div className="effect-sliders">
+              <div className="slider">
+                <button className={`chip ${brightness !== 0 ? 'on' : ''}`} onClick={() => setBrightness(brightness !== 0 ? 0 : 0.3)}>
+                  {t('밝기', 'Brightness')}
+                </button>
+                <input
+                  type="range"
+                  aria-label={t('밝기', 'Brightness')}
+                  min={-0.6}
+                  max={0.6}
+                  step={0.02}
+                  value={brightness}
+                  onChange={(e) => setBrightness(Number(e.target.value))}
+                />
+              </div>
               {(startMix.warm ? [...EFFECTS, OLD_WARM] : EFFECTS).map((ef) => {
                 const v = effects[ef.id] ?? 0
                 const set = (n: number) => setEffects((m) => ({ ...m, [ef.id]: n }))
@@ -413,20 +427,6 @@ export default function Editor({ frame, person, sessionShotIds, editing, onDone,
                   </div>
                 )
               })}
-              <div className="slider">
-                <button className={`chip ${brightness !== 0 ? 'on' : ''}`} onClick={() => setBrightness(brightness !== 0 ? 0 : 0.3)}>
-                  {t('밝기', 'Brightness')}
-                </button>
-                <input
-                  type="range"
-                  aria-label={t('밝기', 'Brightness')}
-                  min={-0.6}
-                  max={0.6}
-                  step={0.02}
-                  value={brightness}
-                  onChange={(e) => setBrightness(Number(e.target.value))}
-                />
-              </div>
             </div>
             {frame.kind === 'grid9' && (
               <label className="toggle">
