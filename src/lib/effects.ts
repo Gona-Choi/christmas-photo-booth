@@ -1,9 +1,10 @@
-export type EffectId = 'none' | 'soft' | 'warm' | 'mono' | 'film'
+/** 'warm' is no longer offered, but older creations saved with it still open. */
+export type EffectId = 'none' | 'soft' | 'cool' | 'warm' | 'mono' | 'film'
 
 export const EFFECTS: { id: EffectId; label: string; en: string }[] = [
   { id: 'none', label: '원본', en: 'Original' },
   { id: 'soft', label: '뽀샤시', en: 'Soft' },
-  { id: 'warm', label: '따뜻하게', en: 'Warm' },
+  { id: 'cool', label: '차갑게', en: 'Cool' },
   { id: 'mono', label: '흑백', en: 'B&W' },
   { id: 'film', label: '필름', en: 'Film' },
 ]
@@ -53,6 +54,14 @@ function applyColour(d: Uint8ClampedArray, effect: EffectId) {
       case 'mono':
         r = g = b = (y - 128) * 1.1 + 128
         break
+      case 'cool': {
+        // clean, clear blue-white light: strongest in the mid tones, so skin does not turn grey
+        const mid = 1 - Math.abs(y - 128) / 128
+        r = contrast(y + (r - y) * 0.96, 0.1) - 3 - 5 * mid
+        g = contrast(y + (g - y) * 0.96, 0.1) + 2 + 2 * mid
+        b = contrast(y + (b - y) * 0.96, 0.1) + 9 + 8 * mid
+        break
+      }
       case 'warm': {
         // soft golden light: strongest in the mid tones, so whites do not turn yellow
         const mid = 1 - Math.abs(y - 128) / 128
@@ -74,12 +83,12 @@ function applyColour(d: Uint8ClampedArray, effect: EffectId) {
       }
       case 'film': {
         // colour negative look: clear contrast, slightly faded blacks,
-        // cool green-blue shadows and creamy highlights
+        // cool green-blue shadows and clean, neutral highlights
         const hi = y / 255
         const lo = 1 - hi
-        r = contrast(y + (r - y) * 0.92, 0.22) * 0.95 + 8 * lo + 15 * hi
-        g = contrast(y + (g - y) * 0.92, 0.22) * 0.95 + 13 * lo + 9 * hi
-        b = contrast(y + (b - y) * 0.92, 0.22) * 0.95 + 17 * lo + 5 * hi
+        r = contrast(y + (r - y) * 0.92, 0.22) * 0.95 + 8 * lo + 9 * hi
+        g = contrast(y + (g - y) * 0.92, 0.22) * 0.95 + 13 * lo + 10 * hi
+        b = contrast(y + (b - y) * 0.92, 0.22) * 0.95 + 17 * lo + 12 * hi
         break
       }
     }
