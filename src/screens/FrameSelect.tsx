@@ -34,7 +34,7 @@ export default function FrameSelect({ person, onShoot, onFromArchive, onBack }: 
   const vp = useViewport()
   // fit the strips side by side (or the 9-grids) inside the screen; phones scroll sideways
   const stripH = Math.min(420, vp.h * 0.5, Math.max(200, ((vp.w - 120) / list.length - 28) * 3))
-  const gridH = Math.min(420, vp.h * 0.5, Math.max(240, ((vp.w - 80) / list.length - 28) * 1.25))
+  const gridH = Math.min(420, vp.h * 0.5, Math.max(240, ((vp.w - 80) / list.length - 60) * 1.25))
 
   return (
     <div className="frames">

@@ -33,6 +33,8 @@ const ART: Partial<Record<string, string>> = {
   'strip4-candy': '/frames/strip4-candy.png',
   'grid9-house': '/frames/grid9-house.png',
   'grid9-green': '/frames/grid9-green.png',
+  'grid9-verse-cream': '/frames/grid9-verse-cream.png',
+  'grid9-verse-green': '/frames/grid9-verse-green.png',
 }
 const artImages = new Map<string, HTMLImageElement>()
 
@@ -151,6 +153,32 @@ export const FRAMES: FrameDef[] = [
     radius: 18,
     art: ART['grid9-green'],
   },
+  {
+    id: 'grid9-verse-cream',
+    kind: 'grid9',
+    theme: 'house',
+    label: 'John 3:16 Cream',
+    width: 1500,
+    height: 1875,
+    slots: gridSlots(),
+    shootable: false,
+    exportScale: 1.6,
+    radius: 18,
+    art: ART['grid9-verse-cream'],
+  },
+  {
+    id: 'grid9-verse-green',
+    kind: 'grid9',
+    theme: 'plain',
+    label: 'John 3:16 Green',
+    width: 1500,
+    height: 1875,
+    slots: gridSlots(),
+    shootable: false,
+    exportScale: 1.6,
+    radius: 18,
+    art: ART['grid9-verse-green'],
+  },
 ]
 
 export function getFrame(id: string): FrameDef {
@@ -268,7 +296,7 @@ function drawSignature(ctx: CanvasRenderingContext2D, f: FrameDef) {
     ctx.lineWidth = u * 0.62
     ctx.stroke()
   }
-  ctx.strokeStyle = light ? C.green : C.cream
+  ctx.strokeStyle = f.id === 'grid9-verse-cream' ? C.red : light ? C.green : C.cream
   ctx.lineWidth = u * 0.2
   ctx.stroke()
   ctx.restore()
