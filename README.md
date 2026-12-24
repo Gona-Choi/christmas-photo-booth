@@ -71,17 +71,6 @@ It looked fine on a computer, but on my iPhone the buttons covered the text on t
 - **Cause:** not a code bug. Reading the pixel values showed a light line, about 6px wide, inside the frame PNG itself.
 - **Fix:** repainted only those pixels. The service worker serves images from its cache first, so I also added `?v=2` to the file URL. Without it, returning visitors would still get the old image.
 
-## Run it
-
-```bash
-npm install
-npm run dev
-```
-
-Add `?demo` to the URL to use a fake camera.
-
-QR downloads and the phone remote need Supabase. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to `.env.local`, then run `supabase/setup.sql`. The cleanup job also needs `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` in Vercel.
-
 ## Credits
 
 Design, frames (made in Canva) and product decisions by **Gona**. Code written with help from Claude Code (AI).
