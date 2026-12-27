@@ -11,9 +11,9 @@ export async function sharePrintSheet(c: Creation) {
   await shareFiles([new File([sheet], `christmas-print-4x6-${stamp(c.createdAt)}.jpg`, { type: 'image/jpeg' })])
 }
 
-// Print shops trim a little off every edge, so each strip is shrunk to leave this much on both sides
-// (part of the strip width, about 2.5 mm). The top and bottom get about 7.5 mm.
-const SAFE = 0.05
+// Print shops trim a little off every edge, so each strip is shrunk slightly to keep the words safe.
+// Part of the strip size left on each side: about 1.3 mm left and right, 3.8 mm top and bottom.
+const SAFE = 0.025
 
 // A 4x6 inch print file: two copies of a 2x6 strip side by side, like a real photo booth.
 // Print it as 4x6 (10x15cm) and cut down the middle to get two strips.
