@@ -11,10 +11,11 @@ export async function sharePrintSheet(c: Creation) {
   await shareFiles([new File([sheet], `christmas-print-4x6-${stamp(c.createdAt)}.jpg`, { type: 'image/jpeg' })])
 }
 
-// Print shops trim a little off every edge, which cut into the words under the photos.
-// The words are moved up by this much (3 mm of a 6 inch strip) and shrunk to match,
+// Print shops trim every edge. Measured on real prints: up to 4 mm at the bottom, 1.6 mm at the sides.
+// The words under the photos are moved up by this many mm of the 6 inch strip and shrunk to match,
 // which also brings them in from the sides. The photos keep their full size.
-const BOTTOM = 3 / 152.4
+// The candy words already sit higher, so they need less.
+const wordsUp = (frame: FrameDef) => (frame.theme === 'candy' ? 3 : frame.kind === 'strip4' ? 5 : 4) / 152.4
 
 // A 4x6 inch print file: two copies of a 2x6 strip side by side, like a real photo booth.
 // Print it as 4x6 (10x15cm) and cut down the middle to get two strips.
@@ -55,7 +56,7 @@ function drawFooter(ctx: CanvasRenderingContext2D, img: ImageBitmap, frame: Fram
   const last = frame.slots[frame.slots.length - 1]
   const top = Math.ceil((last.y + last.h) * unit) + 2
   const footer = h - top
-  const scale = (footer - h * BOTTOM) / footer
+  const scale = (footer - h * wordsUp(frame)) / footer
   ctx.fillStyle = words ? stripePattern(ctx, img) : edgeColor(img)
   ctx.fillRect(0, top, w, footer)
   ctx.save()
