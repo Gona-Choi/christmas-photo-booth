@@ -1,5 +1,5 @@
 import type { Creation } from './db'
-import { getFrame } from './frames'
+import { drawSignature, getFrame, type FrameDef } from './frames'
 import { shareFiles, stamp } from './util'
 
 /** Only 2x6 strips fit two to a 4x6 print; the 3x3 grid has a different shape. */
@@ -7,17 +7,20 @@ export const canPrintSheet = (c: Creation) => getFrame(c.frameId).kind !== 'grid
 
 /** Makes the 4x6 print file and opens the share sheet. */
 export async function sharePrintSheet(c: Creation) {
-  const sheet = await makePrintSheet(c.image, getFrame(c.frameId).theme === 'candy')
+  const sheet = await makePrintSheet(c.image, getFrame(c.frameId))
   await shareFiles([new File([sheet], `christmas-print-4x6-${stamp(c.createdAt)}.jpg`, { type: 'image/jpeg' })])
 }
 
-// Print shops trim a little off every edge, so each strip is shrunk slightly to keep the words safe.
-// Part of the strip size left on each side: about 1.3 mm left and right, 3.8 mm top and bottom.
-const SAFE = 0.025
+// Print shops trim a little off every edge, which cut into the words under the photos.
+// The words are moved up by this much (3 mm of a 6 inch strip) and shrunk to match,
+// which also brings them in from the sides. The photos keep their full size.
+const BOTTOM = 3 / 152.4
 
 // A 4x6 inch print file: two copies of a 2x6 strip side by side, like a real photo booth.
 // Print it as 4x6 (10x15cm) and cut down the middle to get two strips.
-async function makePrintSheet(strip: Blob, striped: boolean): Promise<Blob> {
+async function makePrintSheet(strip: Blob, frame: FrameDef): Promise<Blob> {
+  const candy = frame.theme === 'candy'
+  const words = candy ? await loadImage('/frames/candy-words.png').catch(() => null) : null
   const img = await createImageBitmap(strip)
   const w = img.width
   const h = img.height
@@ -25,31 +28,16 @@ async function makePrintSheet(strip: Blob, striped: boolean): Promise<Blob> {
   canvas.width = w * 2
   canvas.height = h
   const ctx = canvas.getContext('2d')!
-  const scale = 1 - SAFE * 2
-  const mx = w * SAFE
-  const my = h * SAFE
-  const fill = striped ? stripePattern(ctx, img) : edgeColor(img)
+  ctx.drawImage(img, 0, 0)
 
-  for (const x of [0, w]) {
-    ctx.save()
-    ctx.beginPath()
-    ctx.rect(x, 0, w, h)
-    ctx.clip()
-    // The frame colour or stripes run on past the strip to the edge of the paper.
-    ctx.translate(x + mx, my)
-    ctx.scale(scale, scale)
-    ctx.fillStyle = fill
-    ctx.fillRect(-w, -h, w * 3, h * 3)
-    ctx.drawImage(img, 0, 0)
-    // Stretch a row near the top upwards, so ornament strings still hang from the edge.
-    const top = Math.round(w / 150)
-    if (!striped) ctx.drawImage(img, 0, top, w, 1, 0, -h * SAFE * 2, w, h * SAFE * 2 + top)
-    ctx.restore()
-  }
+  if (words || !candy) drawFooter(ctx, img, frame, words) // offline: print the strip as it is
   img.close()
 
+  // Second copy.
+  ctx.drawImage(canvas, 0, 0, w, h, w, 0, w, h)
+
   // Small cut marks at the top and bottom of the middle line, long enough to survive the trim.
-  const tick = Math.round(h * 0.03)
+  const tick = Math.round(h * 0.024)
   ctx.fillStyle = 'rgba(120, 120, 120, 0.7)'
   ctx.fillRect(w - 1, 0, 2, tick)
   ctx.fillRect(w - 1, h - tick, 2, tick)
@@ -57,6 +45,45 @@ async function makePrintSheet(strip: Blob, striped: boolean): Promise<Blob> {
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/jpeg', 0.95),
   )
+}
+
+/** Redraws the part under the last photo with smaller words. */
+function drawFooter(ctx: CanvasRenderingContext2D, img: ImageBitmap, frame: FrameDef, words: HTMLImageElement | null) {
+  const w = img.width
+  const h = img.height
+  const unit = w / frame.width
+  const last = frame.slots[frame.slots.length - 1]
+  const top = Math.ceil((last.y + last.h) * unit) + 2
+  const footer = h - top
+  const scale = (footer - h * BOTTOM) / footer
+  ctx.fillStyle = words ? stripePattern(ctx, img) : edgeColor(img)
+  ctx.fillRect(0, top, w, footer)
+  ctx.save()
+  ctx.translate((w * (1 - scale)) / 2, top)
+  ctx.scale(scale, scale)
+  ctx.translate(0, -top)
+  if (words) {
+    // The words are a separate layer, so the stripes behind them stay unbroken.
+    const k = w / words.width
+    ctx.drawImage(words, 0, WORDS_Y * k, w, words.height * k)
+    ctx.scale(unit, unit)
+    drawSignature(ctx, frame)
+  } else {
+    ctx.drawImage(img, 0, top, w, footer, 0, top, w, footer)
+  }
+  ctx.restore()
+}
+
+/** Where candy-words.png sits on the 1200x3600 candy frames. */
+const WORDS_Y = 3140
+
+function loadImage(url: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error(`cannot load ${url}`))
+    img.src = url
+  })
 }
 
 /** The plain frame colour, read near the bottom left corner. */
